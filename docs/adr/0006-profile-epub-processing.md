@@ -1,6 +1,6 @@
 # ADR 0006: EPUB の処理段階をプロファイルする
 
-Status: proposed
+Status: accepted-pending
 
 ## 文脈
 
