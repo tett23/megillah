@@ -13,13 +13,21 @@ Book::contents は階層化された目次を返します。Book::chapter は sp
 
 ## EPUB の検証
 
-コマンドラインからは `megillah validate <EPUB>` を実行し、Rust からは `megillah::validate_epub` を呼び出します。どちらも読み取り可能な通常ファイルを EPUBCheck で検査します。既定では PATH 上の `epubcheck` を使います。`--epubcheck <PATH>` または `ValidationOptions::epubcheck` で実行ファイルを指定できます。検査中に入力を書き換えず、GUI が使えない環境でも実行できます。[ADR 0004](adr/0004-epub-validation-cli-and-library.md)
+コマンドラインからは `megillah validate <EPUB>` を実行し、Rust からは `megillah::validate_epub` を呼び出します。どちらも読み取り可能な通常ファイルを EPUBCheck で検査します。既定では PATH 上の `epubcheck` を使います。`--epubcheck <PATH>` または `ValidationOptions::epubcheck` で実行ファイルを指定できます。入力を書き換えず、GUI が使えない環境でも実行できます。[ADR 0004](adr/0004-epub-validation-cli-and-library.md)
 
-出力の既定形式は `human` で、人が読むテキストとしてレポートを表示します。明示的に選ぶときは `--format human` を使います。`--format text` は `human` の別名です。`--format json` は構造化されたレポートを出力します。[ADR 0005](adr/0005-default-validation-output-to-human.md)
+CLI は既定で `error` と `warning` を失敗として扱います。従来の `--fail-on-warnings` も同じ判定になります。`notice` と `info` は合否に影響しません。CLI と Rust の呼び出し側は `ValidationReport::passes_strict()` で同じ判定を得られます。[ADR 0009](adr/0009-strict-epub-validation-for-store-submission.md)
 
-レポートには検査器の版、重大度別の件数、メッセージ、位置が含まれます。`--format json` では、不明な行・列を `null` で表します。各診断の `source_code` には EPUBCheck の識別子が入り、原因が対応表にある診断の `code` には `M09100` のような Megillah の識別子が入ります。段階の2桁は入力が `01`、適合検査が `09`、検査器の実行とレポートが `10` です。対応表にない診断は元のメッセージと位置を保ち、Megillah のコードは `null` になります。
+出力の既定形式は `human` で、`text` は別名です。`--format json` ではスキーマ版 2 のレポートを出し、`counts` に四つの重大度別の診断レコード数を入れます。EPUBCheck の `FATAL` は `error`、`USAGE` は `notice` に変換します。外部診断の識別子、元の重大度と文言は `source_code`、`source_severity`、`source_message` に残します。[ADR 0005](adr/0005-default-validation-output-to-human.md)・[ADR 0009](adr/0009-strict-epub-validation-for-store-submission.md)
 
-コマンドの終了コードは成功が 0、適合検査でのエラーが 1、引数や実行のエラーが 2 です。`--fail-on-warnings` を指定すると、警告がある場合も 1 になります。検査を完了したレポートは標準出力に、実行エラーは標準エラーに出します。Rust API は、検査を完了した場合は適合検査のエラーもレポートで返し、実行に失敗した場合はコード付きの `ValidationError` を返します。
+エラーと警告のメッセージには原因と対象を示し、`remedy` には修正の提案か次に確認する項目を入れます。診断のパスは元の EPUB を指します。不明な行・列は JSON では `null` とし、人が読む形式では確定した範囲までを表示します。診断コードの段階は入力が `01`、適合検査が `09`、検査器の実行とレポートが `10`、ストア別の規則が `12` です。対応表にない EPUBCheck の診断の Megillah コードは `null` です。[設計原則](design-principles.md)
+
+終了コードは、自動検査が通過した場合は 0、検査に失敗した場合は 1、引数や実行のエラーでは 2 です。完了レポートは標準出力に、実行エラーは標準エラーに出します。Rust API は完了時にレポートを返し、実行に失敗するとコード付きの `ValidationError` を返します。
+
+### 入稿先別の検証
+
+EPUB 3 のストア別検査では、入稿先を `--store` で繰り返し指定します。Rust では `megillah::validate_epub_for_stores` を使います。Kindle はリフロー型で非対応の MathML 要素、Apple Books は JPEG・PNG の 5,600,000 画素の上限、Kobo は EPUB の 100,000,000 バイトの上限、Google Play Books は表紙、MathML、スクリプト付きコンテンツの規則を検査します。[ADR 0009](adr/0009-strict-epub-validation-for-store-submission.md)
+
+EPUBCheck と選択したすべてのストアの規則は、共有コアの上限を適用した同じ一時コピーを検査します。既知の問題があっても、問題のあるデータに依存しない規則を続けて判定します。レポートには SHA-256、検査器の版、実行したプロファイルと規則、未検査の規則と理由、各ストアで残るプレビュー手順が出ます。JSON のストア別レポートは `schema_version: 2` と `epubcheck` のレポート、指定順の `stores` を含みます。
 
 ## EPUB の処理時間の計測
 

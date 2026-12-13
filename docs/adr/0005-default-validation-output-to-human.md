@@ -1,6 +1,6 @@
 # ADR 0005: EPUB 検証レポートの既定形式を human にする
 
-Status: accepted
+Status: superseded [{"part":"CLI の呼び出しとヘルプ","by":["docs/adr/0009-strict-epub-validation-for-store-submission.md"]}]
 
 ## 文脈
 

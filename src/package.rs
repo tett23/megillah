@@ -6,15 +6,15 @@ use roxmltree::{Document, Node, ParsingOptions};
 use crate::archive::resolve_uri;
 use crate::{ContentsEntry, Error, ErrorKind};
 
-const OCF: &str = "urn:oasis:names:tc:opendocument:xmlns:container";
-const OPF: &str = "http://www.idpf.org/2007/opf";
+pub(crate) const OCF: &str = "urn:oasis:names:tc:opendocument:xmlns:container";
+pub(crate) const OPF: &str = "http://www.idpf.org/2007/opf";
 const EPUB: &str = "http://www.idpf.org/2007/ops";
 const HTML: &str = "http://www.w3.org/1999/xhtml";
 const XML: &str = "http://www.w3.org/XML/1998/namespace";
-const XHTML: &str = "application/xhtml+xml";
-const SVG: &str = "image/svg+xml";
+pub(crate) const XHTML: &str = "application/xhtml+xml";
+pub(crate) const SVG: &str = "image/svg+xml";
 const RENDITION: &str = "http://www.idpf.org/vocab/rendition/#";
-const CONTAINER: &str = "META-INF/container.xml";
+pub(crate) const CONTAINER: &str = "META-INF/container.xml";
 const ENCRYPTION: &str = "META-INF/encryption.xml";
 const MAX_TOC_DEPTH: usize = 128;
 
@@ -199,7 +199,7 @@ fn attr<'a>(node: Node<'a, '_>, name: &str, path: &str) -> Result<&'a str, Error
         .ok_or_else(|| invalid(path, format!("missing {name} attribute")))
 }
 
-fn reject_xml_base(document: &Document<'_>, path: &str) -> Result<(), Error> {
+pub(crate) fn reject_xml_base(document: &Document<'_>, path: &str) -> Result<(), Error> {
     if document
         .descendants()
         .any(|node| node.has_attribute((XML, "base")))
@@ -438,7 +438,7 @@ fn read_spine(
     Ok(order)
 }
 
-fn rendition_prefixes(declarations: &str) -> BTreeSet<&str> {
+pub(crate) fn rendition_prefixes(declarations: &str) -> BTreeSet<&str> {
     let mut prefixes = BTreeSet::from(["rendition"]);
     let mut mappings = declarations.split_ascii_whitespace();
     while let (Some(name), Some(iri)) = (mappings.next(), mappings.next()) {
@@ -453,7 +453,11 @@ fn rendition_prefixes(declarations: &str) -> BTreeSet<&str> {
     prefixes
 }
 
-fn has_rendition_property(tokens: Option<&str>, prefixes: &BTreeSet<&str>, name: &str) -> bool {
+pub(crate) fn has_rendition_property(
+    tokens: Option<&str>,
+    prefixes: &BTreeSet<&str>,
+    name: &str,
+) -> bool {
     tokens
         .into_iter()
         .flat_map(str::split_ascii_whitespace)

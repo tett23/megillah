@@ -19,6 +19,7 @@ roxmltree = "0.21.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
+tempfile = "3"
 zip = { version = "=9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -39,4 +40,3 @@ path = "src/bin/megillah.rs"
 
 [dev-dependencies]
 png = "0.18"
-tempfile = "3"
