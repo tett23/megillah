@@ -4,6 +4,9 @@ use std::process::ExitCode;
 #[path = "profile/mod.rs"]
 mod profile;
 
+#[path = "export/mod.rs"]
+mod export;
+
 #[path = "validate/mod.rs"]
 mod validate;
 
@@ -16,6 +19,7 @@ fn main() -> Result<ExitCode, Box<dyn std::error::Error>> {
     match args.next().as_deref() {
         Some(command) if command == OsStr::new("validate") => Ok(validate::run(args)),
         Some(command) if command == OsStr::new("profile") => Ok(profile::run(args)),
+        Some(command) if command == OsStr::new("export") => Ok(export::run(args)),
         _ => launch_reader(),
     }
 }
@@ -33,7 +37,7 @@ fn launch_reader() -> Result<ExitCode, Box<dyn std::error::Error>> {
     #[cfg(target_os = "macos")]
     eprintln!("The standalone Megillah application requires the desktop Cargo feature.");
     eprintln!(
-        "Run `megillah validate --help` for validation or `megillah profile --help` for profiling."
+        "Run `megillah validate --help`, `megillah profile --help`, or `megillah export --help` for command usage."
     );
     Ok(ExitCode::FAILURE)
 }

@@ -41,6 +41,18 @@ cargo run --release --locked -- profile path/to/book.epub --spine 0 --runs 5 --f
 
 `--spine` は EPUB の読書順で章を選びます。先頭の章は 0 です。既定のレポートには段階ごとの中央値を表示します。JSON レポートでは試行ごとに各段階の時間をナノ秒で出力します。
 
+## 章の表示領域を書き出す
+
+macOS で `desktop` Cargo 機能を有効にしてビルドします。画像には PNG、Canvas 2D に座標付きの PNG タイルを描くときは JSON または CBOR を選びます。
+
+~~~sh
+cargo run --locked --features desktop -- export book.epub --format png --output page.png
+cargo run --locked --features desktop -- export book.epub --format json --spine 2 --anchor note --output chapter.json
+cargo run --locked --features desktop -- export book.epub --format cbor --stream --output - > chapter.cborseq
+~~~
+
+spine のインデックスは 0 始まりです。`--width`、`--height`、`--scale`、`--font-size`、`--writing-mode` で書き出し条件を設定します。`megillah export --help` で既定値を確認できます。[書き出し仕様](docs/specifications.ja.md#章の表示領域の書き出し)に Canvas 用のフィールドとストリームのレコードを記載しています。
+
 ## 開発
 
 [adr-guard](https://github.com/tett23/adr-guard) をインストールし、クローン後に次のコマンドを実行します。
