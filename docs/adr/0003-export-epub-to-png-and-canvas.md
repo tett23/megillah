@@ -1,6 +1,6 @@
 # ADR 0003: EPUB の表示を PNG と Canvas 用データに書き出す
 
-Status: proposed
+Status: accepted-pending
 
 ## 文脈
 
