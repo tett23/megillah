@@ -121,7 +121,8 @@
     if (!doc || !current || !doc.querySelector('.megillah-chapter')) return;
     activeDocument = doc;
     doc.addEventListener('click', event => {
-      const link = event.target.closest?.('a[data-megillah-href]');
+      const clicked = event.target.nodeType === Node.TEXT_NODE ? event.target.parentElement : event.target;
+      const link = clicked?.closest?.('a[data-megillah-href]');
       if (link) {
         event.preventDefault();
         send('follow', {href: link.dataset.megillahHref});

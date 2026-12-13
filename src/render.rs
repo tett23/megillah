@@ -25,6 +25,7 @@ mod tests {
                 .body
                 .contains("data-megillah-href=\"chapter.xhtml#note\"")
         );
+        assert!(rendered.body.contains("href=\"megillah-link://reader/"));
         assert!(rendered.body.contains("Missing"));
         for forbidden in ["<script", "<form", "<input", "onclick", "bad.test", "alarm"] {
             assert!(!rendered.body.contains(forbidden), "{forbidden}");
@@ -95,7 +96,10 @@ mod tests {
 
 use std::fmt::Write;
 
-use base64::{Engine, engine::general_purpose::STANDARD};
+use base64::{
+    Engine,
+    engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD},
+};
 use cssparser::{Delimiter, ParseError, Parser, Token};
 use roxmltree::{Document, Node as XmlNode};
 
@@ -510,7 +514,12 @@ impl Renderer<'_, '_> {
             && let Some(href) = node.attribute("href")
             && (self.resource)(self.chapter_path, href).is_some()
         {
-            attribute(html, "href", "#");
+            let link = format!(
+                "{}{}",
+                crate::CHAPTER_LINK_PREFIX,
+                URL_SAFE_NO_PAD.encode(href)
+            );
+            attribute(html, "href", &link);
             attribute(html, "data-megillah-href", href);
         }
         if matches!(name, "td" | "th" | "col" | "colgroup") {

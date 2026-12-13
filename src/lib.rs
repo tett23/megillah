@@ -13,6 +13,9 @@ use std::fmt;
 pub use reader::{Reader, Resume};
 pub use render::{RenderSettings, RenderedChapter, render_chapter};
 
+/// Scheme and origin used by the renderer's local chapter links.
+pub const CHAPTER_LINK_PREFIX: &str = "megillah-link://reader/";
+
 /// Maximum input and decompressed resource sizes.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Limits {

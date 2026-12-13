@@ -1,6 +1,8 @@
+use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use megillah::{ContentsEntry, Limits, Position, Reader, RenderSettings, Resume, Target};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::borrow::Cow;
 use std::fs::{File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -254,21 +256,48 @@ fn toc(entries: &[ContentsEntry], depth: usize, rows: &mut Vec<TocRow>, targets:
     }
 }
 
+const SHELL_URL: &str = "megillah://localhost/shell";
+
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     let event_loop = EventLoopBuilder::<Action>::with_user_event().build();
     let proxy = event_loop.create_proxy();
+    let links = proxy.clone();
     let window = WindowBuilder::new()
         .with_title("Megillah")
         .with_inner_size(tao::dpi::LogicalSize::new(1000, 740))
         .build(&event_loop)?;
     let webview = WebViewBuilder::new()
-        .with_html(include_str!("shell.html"))
+        .with_custom_protocol("megillah".into(), |_, request| {
+            let mut response = wry::http::Response::builder();
+            let body: Cow<'static, [u8]> = if request.uri() == SHELL_URL {
+                response = response.header("Content-Type", "text/html; charset=utf-8");
+                Cow::Borrowed(include_bytes!("shell.html"))
+            } else {
+                response = response.status(wry::http::StatusCode::NOT_FOUND);
+                Cow::Borrowed(b"")
+            };
+            response.body(body).expect("valid static response")
+        })
+        .with_url(SHELL_URL)
         .with_ipc_handler(move |request| {
+            if request.uri() != SHELL_URL {
+                return;
+            }
             if let Ok(action) = serde_json::from_str(request.body()) {
                 let _ = proxy.send_event(action);
             }
         })
-        .with_navigation_handler(|url| url == "about:blank" || url == "about:srcdoc")
+        .with_navigation_handler(move |url| {
+            if let Some(encoded) = url.strip_prefix(megillah::CHAPTER_LINK_PREFIX) {
+                if let Ok(bytes) = URL_SAFE_NO_PAD.decode(encoded) {
+                    if let Ok(href) = String::from_utf8(bytes) {
+                        let _ = links.send_event(Action::Follow { href });
+                    }
+                }
+                return false;
+            }
+            matches!(url.as_str(), SHELL_URL | "about:blank" | "about:srcdoc")
+        })
         .with_new_window_req_handler(|_, _| NewWindowResponse::Deny)
         .build(&window)?;
     let mut app = App::default();
