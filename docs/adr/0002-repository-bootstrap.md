@@ -1,6 +1,6 @@
 # ADR 0002: Rust の CI と 300 秒の実行時間予算を設定する
 
-Status: proposed
+Status: accepted-pending
 
 ## 文脈
 
