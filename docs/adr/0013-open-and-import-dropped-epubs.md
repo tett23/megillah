@@ -1,6 +1,6 @@
 # ADR 0013: ドロップした EPUB を本棚に登録して開く
 
-Status: accepted-pending
+Status: accepted
 
 ## 文脈
 
