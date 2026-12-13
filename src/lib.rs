@@ -2,6 +2,7 @@
 
 mod archive;
 mod package;
+mod profile;
 mod reader;
 mod render;
 mod validation;
@@ -11,6 +12,7 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::fmt;
 
+pub use profile::{ProfileTimings, ProfiledChapter, profile_chapter};
 pub use reader::{Reader, Resume};
 pub use render::{RenderSettings, RenderedChapter, render_chapter};
 pub use validation::{
@@ -129,6 +131,14 @@ pub struct Book {
 }
 
 pub fn open(bytes: &[u8], limits: Limits) -> Result<Book, Error> {
+    open_book(bytes, limits, None)
+}
+
+fn open_book(
+    bytes: &[u8],
+    limits: Limits,
+    mut timings: Option<&mut ProfileTimings>,
+) -> Result<Book, Error> {
     let defaults = Limits::default();
     let limits = Limits {
         entries: limits.entries.min(defaults.entries),
@@ -136,17 +146,30 @@ pub fn open(bytes: &[u8], limits: Limits) -> Result<Book, Error> {
         expanded_bytes: limits.expanded_bytes.min(defaults.expanded_bytes),
         entry_bytes: limits.entry_bytes.min(defaults.entry_bytes),
     };
-    let items = archive::read_archive(bytes, limits)?;
-    let package = package::parse_package(&items)?;
-    let mut decoded_chapters = BTreeMap::new();
-    for chapter in &package.spine {
-        let path = package.fallbacks.get(chapter).unwrap_or(chapter);
-        if let std::borrow::Cow::Owned(text) = package::xml_text(&items[path], path)? {
-            decoded_chapters.insert(path.clone(), text);
-        }
-    }
+    let items = profile::measure(timings.as_deref_mut().map(|t| &mut t.archive), || {
+        archive::read_archive(bytes, limits)
+    })?;
+    let package = profile::measure(timings.as_deref_mut().map(|t| &mut t.package), || {
+        package::parse_package(&items)
+    })?;
+    let decoded_chapters = profile::measure(
+        timings.as_deref_mut().map(|t| &mut t.decode_spine),
+        || -> Result<_, Error> {
+            let mut decoded_chapters = BTreeMap::new();
+            for chapter in &package.spine {
+                let path = package.fallbacks.get(chapter).unwrap_or(chapter);
+                if let std::borrow::Cow::Owned(text) = package::xml_text(&items[path], path)? {
+                    decoded_chapters.insert(path.clone(), text);
+                }
+            }
+            Ok(decoded_chapters)
+        },
+    )?;
+    let sha256 = profile::measure(timings.map(|t| &mut t.sha256), || {
+        format!("{:x}", Sha256::digest(bytes))
+    });
     Ok(Book {
-        sha256: format!("{:x}", Sha256::digest(bytes)),
+        sha256,
         items,
         package,
         decoded_chapters,

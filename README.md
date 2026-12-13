@@ -31,6 +31,16 @@ The default report format is `human`. Use `--format human` to select it explicit
 
 Use `--epubcheck <PATH>` to select a different EPUBCheck executable and `--fail-on-warnings` to fail on warnings. Rust applications can call `megillah::validate_epub` with a file path and validation options. Validation runs without the macOS reader.
 
+## Profile EPUB processing
+
+Use a release build to measure file reading, EPUB loading, and chapter rendering in the shared Rust core.
+
+~~~sh
+cargo run --release --locked -- profile path/to/book.epub --spine 0 --runs 5 --format json
+~~~
+
+`--spine` selects a chapter in the EPUB reading order, starting at 0. The default report shows the median time per stage. The JSON report includes each trial's stage times in nanoseconds.
+
 ## Development
 
 Install [adr-guard](https://github.com/tett23/adr-guard) and run the commands below after cloning.

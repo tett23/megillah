@@ -31,6 +31,16 @@ cargo run --locked -- validate path/to/book.epub --format json
 
 `--epubcheck <PATH>` で別の EPUBCheck 実行ファイルを選び、`--fail-on-warnings` で警告がある場合も失敗にできます。Rust アプリケーションからは、ファイルのパスと検証オプションを `megillah::validate_epub` に渡して呼び出せます。検証に macOS 版リーダーは不要です。
 
+## EPUB の処理時間を計測する
+
+リリースビルドを使って、ファイルの読み取り、EPUB の読み込み、共有 Rust コアでの章の描画にかかる時間を計測します。
+
+~~~sh
+cargo run --release --locked -- profile path/to/book.epub --spine 0 --runs 5 --format json
+~~~
+
+`--spine` は EPUB の読書順で章を選びます。先頭の章は 0 です。既定のレポートには段階ごとの中央値を表示します。JSON レポートでは試行ごとに各段階の時間をナノ秒で出力します。
+
 ## 開発
 
 [adr-guard](https://github.com/tett23/adr-guard) をインストールし、クローン後に次のコマンドを実行します。
