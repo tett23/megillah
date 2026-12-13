@@ -44,3 +44,9 @@ Use Reader::document in an isolated iframe with scripts disabled. Internal links
 Use the current Position to persist the SHA-256 identifier, zero-based spine index, optional element ID, and byte offset in UTF-8 within the element. A host can pass a saved position to Reader::restore. A different book hash leaves the current position in place.
 
 The macOS app can pick or open a local EPUB and keeps positions in the user's local application data. It displays chapters using the same library. Integration into the Aleph application is tracked by [ADR 0001](adr/0001-epub-reader.md).
+
+## EPUB core fuzzing
+
+The stable Rust test suite and the [nightly fuzz workflow](../.github/workflows/fuzz-nightly.yml) call the same two target functions. The `open_epub` target opens an in-memory archive. The `render_epub_chapter` target packages XHTML and CSS into a synthetic EPUB, opens it, and renders the first chapter in horizontal and vertical writing modes. Both targets accept at most 64 KiB of mutation input and use archive limits of 128 entries, 256 KiB input, 4 MiB expanded data and 1 MiB per entry. An ordinary error from the shared core ends only the current input.
+
+The nightly workflow starts at 03:17 JST or by manual dispatch. Each target has its own Ubuntu job and uses a pinned nightly Rust toolchain, cargo-fuzz 0.13.2, libFuzzer and AddressSanitizer. Each job limits the search to 600 seconds, an input to 5 seconds and resident memory to 2 GiB. A target failure fails its job and leaves the other target running. The public summary records the target, tool versions, random seed, execution count, result and failure category. The workflow keeps failing inputs and mutated corpora out of public logs and artifacts. [ADR 0007](adr/0007-fuzz-epub-core-nightly.md)
