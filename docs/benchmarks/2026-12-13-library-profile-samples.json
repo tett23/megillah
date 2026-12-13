@@ -1,0 +1,1277 @@
+{
+  "01-vertical": {
+    "schema_version": 1,
+    "sha256": "147d4cd79ab94b2930a0f11dd521386b6f1951df1043aab068b6038c7edc3959",
+    "input_bytes": 1941,
+    "samples": [
+      {
+        "import_read": 1559208,
+        "import_inspect": 3160000,
+        "import_commit": 23369833,
+        "list": 307084,
+        "save_position": 10441666,
+        "reopen": 8186916
+      },
+      {
+        "import_read": 84875,
+        "import_inspect": 123333,
+        "import_commit": 15277708,
+        "list": 247125,
+        "save_position": 8490959,
+        "reopen": 6792792
+      },
+      {
+        "import_read": 95917,
+        "import_inspect": 1134375,
+        "import_commit": 19594041,
+        "list": 596250,
+        "save_position": 6810375,
+        "reopen": 7185125
+      },
+      {
+        "import_read": 69958,
+        "import_inspect": 151625,
+        "import_commit": 10410792,
+        "list": 453666,
+        "save_position": 7139916,
+        "reopen": 7028125
+      },
+      {
+        "import_read": 193417,
+        "import_inspect": 149625,
+        "import_commit": 13886125,
+        "list": 696417,
+        "save_position": 8552250,
+        "reopen": 8192583
+      },
+      {
+        "import_read": 61458,
+        "import_inspect": 130292,
+        "import_commit": 12396667,
+        "list": 644042,
+        "save_position": 6587750,
+        "reopen": 6211792
+      },
+      {
+        "import_read": 69917,
+        "import_inspect": 132084,
+        "import_commit": 12621292,
+        "list": 242500,
+        "save_position": 5999083,
+        "reopen": 6359833
+      },
+      {
+        "import_read": 140166,
+        "import_inspect": 151000,
+        "import_commit": 14463833,
+        "list": 509208,
+        "save_position": 6009542,
+        "reopen": 6074750
+      },
+      {
+        "import_read": 65416,
+        "import_inspect": 128916,
+        "import_commit": 13158375,
+        "list": 291625,
+        "save_position": 6626000,
+        "reopen": 8305417
+      },
+      {
+        "import_read": 79584,
+        "import_inspect": 162917,
+        "import_commit": 13363958,
+        "list": 467208,
+        "save_position": 6198958,
+        "reopen": 7009792
+      },
+      {
+        "import_read": 215625,
+        "import_inspect": 910709,
+        "import_commit": 13976667,
+        "list": 379792,
+        "save_position": 6650959,
+        "reopen": 7457458
+      },
+      {
+        "import_read": 71000,
+        "import_inspect": 535000,
+        "import_commit": 15781250,
+        "list": 302000,
+        "save_position": 6021791,
+        "reopen": 6119667
+      },
+      {
+        "import_read": 68500,
+        "import_inspect": 163125,
+        "import_commit": 11716917,
+        "list": 359875,
+        "save_position": 6515875,
+        "reopen": 7298583
+      },
+      {
+        "import_read": 64875,
+        "import_inspect": 143333,
+        "import_commit": 11849291,
+        "list": 275209,
+        "save_position": 6832417,
+        "reopen": 6140000
+      },
+      {
+        "import_read": 62375,
+        "import_inspect": 205500,
+        "import_commit": 12241625,
+        "list": 382708,
+        "save_position": 10237541,
+        "reopen": 7263500
+      },
+      {
+        "import_read": 68709,
+        "import_inspect": 161000,
+        "import_commit": 12151250,
+        "list": 385584,
+        "save_position": 6378083,
+        "reopen": 7014250
+      },
+      {
+        "import_read": 71292,
+        "import_inspect": 153000,
+        "import_commit": 11678584,
+        "list": 295250,
+        "save_position": 6773750,
+        "reopen": 6391083
+      },
+      {
+        "import_read": 75166,
+        "import_inspect": 133208,
+        "import_commit": 10760792,
+        "list": 278583,
+        "save_position": 6655833,
+        "reopen": 6372125
+      },
+      {
+        "import_read": 80792,
+        "import_inspect": 156708,
+        "import_commit": 12145208,
+        "list": 294209,
+        "save_position": 6079000,
+        "reopen": 7583834
+      },
+      {
+        "import_read": 391416,
+        "import_inspect": 274000,
+        "import_commit": 13272542,
+        "list": 309583,
+        "save_position": 6290166,
+        "reopen": 7495916
+      },
+      {
+        "import_read": 79209,
+        "import_inspect": 144209,
+        "import_commit": 11326125,
+        "list": 239708,
+        "save_position": 6852292,
+        "reopen": 7318041
+      },
+      {
+        "import_read": 68208,
+        "import_inspect": 168625,
+        "import_commit": 12195750,
+        "list": 265417,
+        "save_position": 6265750,
+        "reopen": 7386042
+      },
+      {
+        "import_read": 80083,
+        "import_inspect": 137625,
+        "import_commit": 13296500,
+        "list": 300166,
+        "save_position": 6068292,
+        "reopen": 8282958
+      },
+      {
+        "import_read": 77833,
+        "import_inspect": 132625,
+        "import_commit": 11274709,
+        "list": 278167,
+        "save_position": 6205375,
+        "reopen": 6785125
+      },
+      {
+        "import_read": 65375,
+        "import_inspect": 132541,
+        "import_commit": 11614125,
+        "list": 335083,
+        "save_position": 5937791,
+        "reopen": 7194000
+      },
+      {
+        "import_read": 77334,
+        "import_inspect": 135667,
+        "import_commit": 12479417,
+        "list": 248834,
+        "save_position": 5765166,
+        "reopen": 6846542
+      },
+      {
+        "import_read": 82000,
+        "import_inspect": 133834,
+        "import_commit": 12496041,
+        "list": 221958,
+        "save_position": 5971875,
+        "reopen": 8889958
+      },
+      {
+        "import_read": 76000,
+        "import_inspect": 141708,
+        "import_commit": 13914958,
+        "list": 310041,
+        "save_position": 6169875,
+        "reopen": 6573958
+      },
+      {
+        "import_read": 62084,
+        "import_inspect": 125250,
+        "import_commit": 13304917,
+        "list": 280667,
+        "save_position": 6167417,
+        "reopen": 6667541
+      },
+      {
+        "import_read": 59625,
+        "import_inspect": 118208,
+        "import_commit": 12492417,
+        "list": 218083,
+        "save_position": 6705292,
+        "reopen": 6719292
+      },
+      {
+        "import_read": 122459,
+        "import_inspect": 160000,
+        "import_commit": 11836000,
+        "list": 225416,
+        "save_position": 7586083,
+        "reopen": 6397625
+      }
+    ]
+  },
+  "02-technical": {
+    "schema_version": 1,
+    "sha256": "185884cc32aaca18fa1c4879bffa284d6fe1e38de989163c95bb9c327afb87dc",
+    "input_bytes": 1944,
+    "samples": [
+      {
+        "import_read": 255458,
+        "import_inspect": 439625,
+        "import_commit": 15877709,
+        "list": 229584,
+        "save_position": 10907042,
+        "reopen": 10490125
+      },
+      {
+        "import_read": 53833,
+        "import_inspect": 152583,
+        "import_commit": 11955208,
+        "list": 527666,
+        "save_position": 9402875,
+        "reopen": 7830917
+      },
+      {
+        "import_read": 61083,
+        "import_inspect": 128416,
+        "import_commit": 15915208,
+        "list": 278708,
+        "save_position": 7629833,
+        "reopen": 5966334
+      },
+      {
+        "import_read": 65917,
+        "import_inspect": 134834,
+        "import_commit": 11251167,
+        "list": 408042,
+        "save_position": 5943000,
+        "reopen": 6100166
+      },
+      {
+        "import_read": 67167,
+        "import_inspect": 126666,
+        "import_commit": 11663500,
+        "list": 446791,
+        "save_position": 7182084,
+        "reopen": 7673959
+      },
+      {
+        "import_read": 61958,
+        "import_inspect": 127833,
+        "import_commit": 15154125,
+        "list": 455792,
+        "save_position": 8925708,
+        "reopen": 8820250
+      },
+      {
+        "import_read": 61042,
+        "import_inspect": 134000,
+        "import_commit": 55000292,
+        "list": 256250,
+        "save_position": 6640958,
+        "reopen": 7089125
+      },
+      {
+        "import_read": 61416,
+        "import_inspect": 107333,
+        "import_commit": 13716459,
+        "list": 238000,
+        "save_position": 10632167,
+        "reopen": 16514167
+      },
+      {
+        "import_read": 69417,
+        "import_inspect": 123666,
+        "import_commit": 46750500,
+        "list": 319250,
+        "save_position": 11662708,
+        "reopen": 9070375
+      },
+      {
+        "import_read": 52875,
+        "import_inspect": 132875,
+        "import_commit": 12118416,
+        "list": 209250,
+        "save_position": 5822125,
+        "reopen": 6881042
+      },
+      {
+        "import_read": 57042,
+        "import_inspect": 126375,
+        "import_commit": 14375959,
+        "list": 1984916,
+        "save_position": 6132041,
+        "reopen": 6157000
+      },
+      {
+        "import_read": 55500,
+        "import_inspect": 137583,
+        "import_commit": 10827208,
+        "list": 229209,
+        "save_position": 6159042,
+        "reopen": 7399834
+      },
+      {
+        "import_read": 116250,
+        "import_inspect": 227416,
+        "import_commit": 12083958,
+        "list": 233000,
+        "save_position": 6279417,
+        "reopen": 5665833
+      },
+      {
+        "import_read": 59250,
+        "import_inspect": 120000,
+        "import_commit": 14505959,
+        "list": 487000,
+        "save_position": 5451959,
+        "reopen": 5600542
+      },
+      {
+        "import_read": 78833,
+        "import_inspect": 137833,
+        "import_commit": 17987500,
+        "list": 258875,
+        "save_position": 5934292,
+        "reopen": 6885042
+      },
+      {
+        "import_read": 71750,
+        "import_inspect": 123625,
+        "import_commit": 12256500,
+        "list": 243667,
+        "save_position": 6225917,
+        "reopen": 6655084
+      },
+      {
+        "import_read": 53750,
+        "import_inspect": 108834,
+        "import_commit": 11178375,
+        "list": 284167,
+        "save_position": 5872375,
+        "reopen": 5954750
+      },
+      {
+        "import_read": 56542,
+        "import_inspect": 136333,
+        "import_commit": 13999958,
+        "list": 601084,
+        "save_position": 6864667,
+        "reopen": 8432084
+      },
+      {
+        "import_read": 58916,
+        "import_inspect": 123417,
+        "import_commit": 12986500,
+        "list": 215166,
+        "save_position": 6663416,
+        "reopen": 6761250
+      },
+      {
+        "import_read": 90500,
+        "import_inspect": 130167,
+        "import_commit": 11736500,
+        "list": 485041,
+        "save_position": 6071542,
+        "reopen": 10518958
+      },
+      {
+        "import_read": 82333,
+        "import_inspect": 123625,
+        "import_commit": 21578375,
+        "list": 200459,
+        "save_position": 8349125,
+        "reopen": 10920500
+      },
+      {
+        "import_read": 82792,
+        "import_inspect": 124375,
+        "import_commit": 14010833,
+        "list": 453083,
+        "save_position": 6310959,
+        "reopen": 6024166
+      },
+      {
+        "import_read": 699708,
+        "import_inspect": 192000,
+        "import_commit": 11476417,
+        "list": 244250,
+        "save_position": 6780125,
+        "reopen": 5933833
+      },
+      {
+        "import_read": 61417,
+        "import_inspect": 123375,
+        "import_commit": 11430292,
+        "list": 223916,
+        "save_position": 6664166,
+        "reopen": 5188333
+      },
+      {
+        "import_read": 60917,
+        "import_inspect": 123333,
+        "import_commit": 10675584,
+        "list": 221791,
+        "save_position": 5711375,
+        "reopen": 7859250
+      },
+      {
+        "import_read": 84500,
+        "import_inspect": 142500,
+        "import_commit": 12561250,
+        "list": 270250,
+        "save_position": 6319584,
+        "reopen": 7185875
+      },
+      {
+        "import_read": 67750,
+        "import_inspect": 124791,
+        "import_commit": 12316500,
+        "list": 213167,
+        "save_position": 6005208,
+        "reopen": 6301708
+      },
+      {
+        "import_read": 67833,
+        "import_inspect": 122750,
+        "import_commit": 11806125,
+        "list": 516542,
+        "save_position": 6148708,
+        "reopen": 5681667
+      },
+      {
+        "import_read": 57458,
+        "import_inspect": 120334,
+        "import_commit": 10679625,
+        "list": 382875,
+        "save_position": 5416833,
+        "reopen": 6554250
+      },
+      {
+        "import_read": 51125,
+        "import_inspect": 114125,
+        "import_commit": 12474875,
+        "list": 289125,
+        "save_position": 5322625,
+        "reopen": 6056042
+      },
+      {
+        "import_read": 85875,
+        "import_inspect": 121458,
+        "import_commit": 12031667,
+        "list": 288875,
+        "save_position": 6135250,
+        "reopen": 6059625
+      }
+    ]
+  },
+  "03-paper": {
+    "schema_version": 1,
+    "sha256": "6d2290ee53580ba770e7dd8835b6655eade937ac4c241b9c35f69fba6f863e5e",
+    "input_bytes": 1944,
+    "samples": [
+      {
+        "import_read": 268083,
+        "import_inspect": 204625,
+        "import_commit": 11563834,
+        "list": 237667,
+        "save_position": 6288084,
+        "reopen": 6555833
+      },
+      {
+        "import_read": 56959,
+        "import_inspect": 132666,
+        "import_commit": 11090208,
+        "list": 257833,
+        "save_position": 5469125,
+        "reopen": 6506792
+      },
+      {
+        "import_read": 179625,
+        "import_inspect": 122291,
+        "import_commit": 12185458,
+        "list": 318417,
+        "save_position": 6823416,
+        "reopen": 5822958
+      },
+      {
+        "import_read": 52916,
+        "import_inspect": 128083,
+        "import_commit": 10668250,
+        "list": 312625,
+        "save_position": 6248875,
+        "reopen": 7672958
+      },
+      {
+        "import_read": 58208,
+        "import_inspect": 702292,
+        "import_commit": 12294042,
+        "list": 237708,
+        "save_position": 6751708,
+        "reopen": 6328333
+      },
+      {
+        "import_read": 73875,
+        "import_inspect": 141958,
+        "import_commit": 16606958,
+        "list": 243000,
+        "save_position": 6169000,
+        "reopen": 5715791
+      },
+      {
+        "import_read": 728667,
+        "import_inspect": 125125,
+        "import_commit": 12797542,
+        "list": 734583,
+        "save_position": 6253667,
+        "reopen": 6038125
+      },
+      {
+        "import_read": 65750,
+        "import_inspect": 122250,
+        "import_commit": 12635500,
+        "list": 247416,
+        "save_position": 6152958,
+        "reopen": 6371375
+      },
+      {
+        "import_read": 117667,
+        "import_inspect": 276708,
+        "import_commit": 11570833,
+        "list": 264083,
+        "save_position": 5688416,
+        "reopen": 7668125
+      },
+      {
+        "import_read": 56583,
+        "import_inspect": 127292,
+        "import_commit": 10920417,
+        "list": 257875,
+        "save_position": 5183375,
+        "reopen": 6208833
+      },
+      {
+        "import_read": 57291,
+        "import_inspect": 131375,
+        "import_commit": 10909792,
+        "list": 311334,
+        "save_position": 6142125,
+        "reopen": 6783041
+      },
+      {
+        "import_read": 61709,
+        "import_inspect": 123084,
+        "import_commit": 10957709,
+        "list": 214209,
+        "save_position": 5661417,
+        "reopen": 6377291
+      },
+      {
+        "import_read": 78916,
+        "import_inspect": 124375,
+        "import_commit": 11253541,
+        "list": 232375,
+        "save_position": 5372958,
+        "reopen": 6184083
+      },
+      {
+        "import_read": 57750,
+        "import_inspect": 119625,
+        "import_commit": 10429459,
+        "list": 212459,
+        "save_position": 5492292,
+        "reopen": 6022792
+      },
+      {
+        "import_read": 51375,
+        "import_inspect": 116750,
+        "import_commit": 11715667,
+        "list": 215334,
+        "save_position": 6512583,
+        "reopen": 5842042
+      },
+      {
+        "import_read": 91583,
+        "import_inspect": 138750,
+        "import_commit": 13207459,
+        "list": 460250,
+        "save_position": 5346375,
+        "reopen": 5733209
+      },
+      {
+        "import_read": 54541,
+        "import_inspect": 129166,
+        "import_commit": 11262083,
+        "list": 225667,
+        "save_position": 5567333,
+        "reopen": 6226000
+      },
+      {
+        "import_read": 58250,
+        "import_inspect": 189500,
+        "import_commit": 11405791,
+        "list": 363958,
+        "save_position": 5272416,
+        "reopen": 6691292
+      },
+      {
+        "import_read": 55250,
+        "import_inspect": 119375,
+        "import_commit": 12000791,
+        "list": 272125,
+        "save_position": 6578667,
+        "reopen": 6422041
+      },
+      {
+        "import_read": 62334,
+        "import_inspect": 127666,
+        "import_commit": 11388584,
+        "list": 324000,
+        "save_position": 8128291,
+        "reopen": 5978875
+      },
+      {
+        "import_read": 105584,
+        "import_inspect": 224958,
+        "import_commit": 11531583,
+        "list": 221375,
+        "save_position": 5485584,
+        "reopen": 8396791
+      },
+      {
+        "import_read": 58542,
+        "import_inspect": 117417,
+        "import_commit": 16209208,
+        "list": 1696709,
+        "save_position": 6404416,
+        "reopen": 6828208
+      },
+      {
+        "import_read": 53667,
+        "import_inspect": 102458,
+        "import_commit": 16040375,
+        "list": 450833,
+        "save_position": 11147625,
+        "reopen": 13940584
+      },
+      {
+        "import_read": 64083,
+        "import_inspect": 125458,
+        "import_commit": 17246958,
+        "list": 3594709,
+        "save_position": 6544583,
+        "reopen": 8755583
+      },
+      {
+        "import_read": 55833,
+        "import_inspect": 126209,
+        "import_commit": 12659500,
+        "list": 221750,
+        "save_position": 7427375,
+        "reopen": 6597834
+      },
+      {
+        "import_read": 53042,
+        "import_inspect": 122541,
+        "import_commit": 10349917,
+        "list": 236417,
+        "save_position": 5560417,
+        "reopen": 5054792
+      },
+      {
+        "import_read": 47167,
+        "import_inspect": 96125,
+        "import_commit": 10676708,
+        "list": 198500,
+        "save_position": 4949209,
+        "reopen": 9028500
+      },
+      {
+        "import_read": 51625,
+        "import_inspect": 119250,
+        "import_commit": 9965833,
+        "list": 282958,
+        "save_position": 5889167,
+        "reopen": 6249292
+      },
+      {
+        "import_read": 73625,
+        "import_inspect": 179125,
+        "import_commit": 11526958,
+        "list": 1100500,
+        "save_position": 7004125,
+        "reopen": 5424833
+      },
+      {
+        "import_read": 397667,
+        "import_inspect": 126958,
+        "import_commit": 12628416,
+        "list": 221125,
+        "save_position": 6427959,
+        "reopen": 6558125
+      },
+      {
+        "import_read": 68500,
+        "import_inspect": 124625,
+        "import_commit": 10703167,
+        "list": 215834,
+        "save_position": 5732166,
+        "reopen": 6291167
+      }
+    ]
+  },
+  "04-catalog": {
+    "schema_version": 1,
+    "sha256": "eaec6520e2c6fa5aa1b35a5f21f178442c9a88cd0f8f52076d147854d26feab8",
+    "input_bytes": 2202,
+    "samples": [
+      {
+        "import_read": 184625,
+        "import_inspect": 224125,
+        "import_commit": 10202917,
+        "list": 234875,
+        "save_position": 5165167,
+        "reopen": 6238625
+      },
+      {
+        "import_read": 58583,
+        "import_inspect": 245791,
+        "import_commit": 10545417,
+        "list": 333750,
+        "save_position": 5960083,
+        "reopen": 5738083
+      },
+      {
+        "import_read": 68292,
+        "import_inspect": 140417,
+        "import_commit": 13384833,
+        "list": 232791,
+        "save_position": 5621500,
+        "reopen": 6287666
+      },
+      {
+        "import_read": 59125,
+        "import_inspect": 170833,
+        "import_commit": 12859375,
+        "list": 288375,
+        "save_position": 6181625,
+        "reopen": 6366250
+      },
+      {
+        "import_read": 63417,
+        "import_inspect": 122083,
+        "import_commit": 10017625,
+        "list": 204209,
+        "save_position": 6845708,
+        "reopen": 6663709
+      },
+      {
+        "import_read": 67709,
+        "import_inspect": 180542,
+        "import_commit": 10358416,
+        "list": 215917,
+        "save_position": 7262333,
+        "reopen": 6414875
+      },
+      {
+        "import_read": 61042,
+        "import_inspect": 150500,
+        "import_commit": 10978500,
+        "list": 474708,
+        "save_position": 5283209,
+        "reopen": 6698292
+      },
+      {
+        "import_read": 60709,
+        "import_inspect": 125542,
+        "import_commit": 11256875,
+        "list": 262083,
+        "save_position": 5673167,
+        "reopen": 7133334
+      },
+      {
+        "import_read": 54667,
+        "import_inspect": 121500,
+        "import_commit": 10639084,
+        "list": 244084,
+        "save_position": 6425792,
+        "reopen": 8672667
+      },
+      {
+        "import_read": 79959,
+        "import_inspect": 318959,
+        "import_commit": 11036334,
+        "list": 272667,
+        "save_position": 7134042,
+        "reopen": 6206458
+      },
+      {
+        "import_read": 52250,
+        "import_inspect": 121292,
+        "import_commit": 13764584,
+        "list": 237334,
+        "save_position": 5688625,
+        "reopen": 9580584
+      },
+      {
+        "import_read": 100208,
+        "import_inspect": 238917,
+        "import_commit": 16257709,
+        "list": 217958,
+        "save_position": 9366500,
+        "reopen": 6266834
+      },
+      {
+        "import_read": 52417,
+        "import_inspect": 126334,
+        "import_commit": 17906709,
+        "list": 238208,
+        "save_position": 9143333,
+        "reopen": 12216917
+      },
+      {
+        "import_read": 66750,
+        "import_inspect": 138709,
+        "import_commit": 13005916,
+        "list": 280166,
+        "save_position": 6264291,
+        "reopen": 5499916
+      },
+      {
+        "import_read": 62792,
+        "import_inspect": 489541,
+        "import_commit": 19538917,
+        "list": 643083,
+        "save_position": 5288875,
+        "reopen": 6060500
+      },
+      {
+        "import_read": 55667,
+        "import_inspect": 149084,
+        "import_commit": 14789958,
+        "list": 289208,
+        "save_position": 6638292,
+        "reopen": 9938458
+      },
+      {
+        "import_read": 180583,
+        "import_inspect": 271584,
+        "import_commit": 13970667,
+        "list": 1631500,
+        "save_position": 5149542,
+        "reopen": 8566042
+      },
+      {
+        "import_read": 59334,
+        "import_inspect": 135792,
+        "import_commit": 10914708,
+        "list": 233250,
+        "save_position": 7726792,
+        "reopen": 9368584
+      },
+      {
+        "import_read": 63750,
+        "import_inspect": 133291,
+        "import_commit": 14346917,
+        "list": 342084,
+        "save_position": 7305834,
+        "reopen": 10854375
+      },
+      {
+        "import_read": 64834,
+        "import_inspect": 142750,
+        "import_commit": 13044500,
+        "list": 230458,
+        "save_position": 8450000,
+        "reopen": 6173000
+      },
+      {
+        "import_read": 85542,
+        "import_inspect": 609666,
+        "import_commit": 10785959,
+        "list": 431583,
+        "save_position": 6117500,
+        "reopen": 9400667
+      },
+      {
+        "import_read": 54750,
+        "import_inspect": 140750,
+        "import_commit": 11154333,
+        "list": 267000,
+        "save_position": 5724666,
+        "reopen": 6298417
+      },
+      {
+        "import_read": 50083,
+        "import_inspect": 127583,
+        "import_commit": 12958833,
+        "list": 240125,
+        "save_position": 5817625,
+        "reopen": 6749208
+      },
+      {
+        "import_read": 63375,
+        "import_inspect": 132167,
+        "import_commit": 14972292,
+        "list": 237000,
+        "save_position": 5580167,
+        "reopen": 5576083
+      },
+      {
+        "import_read": 61708,
+        "import_inspect": 126292,
+        "import_commit": 11047500,
+        "list": 269333,
+        "save_position": 8554458,
+        "reopen": 5544542
+      },
+      {
+        "import_read": 59708,
+        "import_inspect": 192166,
+        "import_commit": 10765625,
+        "list": 242250,
+        "save_position": 5477125,
+        "reopen": 5941083
+      },
+      {
+        "import_read": 56416,
+        "import_inspect": 115750,
+        "import_commit": 9875500,
+        "list": 222625,
+        "save_position": 5306583,
+        "reopen": 7383709
+      },
+      {
+        "import_read": 56167,
+        "import_inspect": 125292,
+        "import_commit": 12307417,
+        "list": 459500,
+        "save_position": 5852542,
+        "reopen": 5585000
+      },
+      {
+        "import_read": 62291,
+        "import_inspect": 130958,
+        "import_commit": 14341250,
+        "list": 222000,
+        "save_position": 5507084,
+        "reopen": 7121541
+      },
+      {
+        "import_read": 59000,
+        "import_inspect": 128375,
+        "import_commit": 11823709,
+        "list": 577750,
+        "save_position": 5222375,
+        "reopen": 7042125
+      },
+      {
+        "import_read": 63417,
+        "import_inspect": 127625,
+        "import_commit": 11624292,
+        "list": 236625,
+        "save_position": 5040458,
+        "reopen": 6101458
+      }
+    ]
+  },
+  "64-chapters": {
+    "schema_version": 1,
+    "sha256": "b5896d1851bec71f9d2dfd67939e31660ec56d12d5281429220937b67c564934",
+    "input_bytes": 355808,
+    "samples": [
+      {
+        "import_read": 991458,
+        "import_inspect": 18354125,
+        "import_commit": 11389417,
+        "list": 279250,
+        "save_position": 5590084,
+        "reopen": 11858041
+      },
+      {
+        "import_read": 112917,
+        "import_inspect": 14990959,
+        "import_commit": 11544708,
+        "list": 210083,
+        "save_position": 5268500,
+        "reopen": 13390125
+      },
+      {
+        "import_read": 127209,
+        "import_inspect": 14237917,
+        "import_commit": 11260500,
+        "list": 246917,
+        "save_position": 6031083,
+        "reopen": 17852250
+      },
+      {
+        "import_read": 1546750,
+        "import_inspect": 18894666,
+        "import_commit": 16118917,
+        "list": 321750,
+        "save_position": 12255750,
+        "reopen": 19724500
+      },
+      {
+        "import_read": 126625,
+        "import_inspect": 31750916,
+        "import_commit": 21594250,
+        "list": 2489209,
+        "save_position": 9775417,
+        "reopen": 15151833
+      },
+      {
+        "import_read": 1200666,
+        "import_inspect": 15303750,
+        "import_commit": 13777875,
+        "list": 509250,
+        "save_position": 6803167,
+        "reopen": 12063916
+      },
+      {
+        "import_read": 122375,
+        "import_inspect": 19065750,
+        "import_commit": 12304834,
+        "list": 266417,
+        "save_position": 5943417,
+        "reopen": 13212000
+      },
+      {
+        "import_read": 220458,
+        "import_inspect": 20665667,
+        "import_commit": 12441791,
+        "list": 296250,
+        "save_position": 7588666,
+        "reopen": 12807125
+      },
+      {
+        "import_read": 130417,
+        "import_inspect": 18330250,
+        "import_commit": 11463417,
+        "list": 679375,
+        "save_position": 5698292,
+        "reopen": 13748500
+      },
+      {
+        "import_read": 138250,
+        "import_inspect": 16255875,
+        "import_commit": 11142375,
+        "list": 400666,
+        "save_position": 5581834,
+        "reopen": 12964000
+      },
+      {
+        "import_read": 136166,
+        "import_inspect": 16374958,
+        "import_commit": 11772375,
+        "list": 237375,
+        "save_position": 5103500,
+        "reopen": 13170625
+      },
+      {
+        "import_read": 132167,
+        "import_inspect": 15445000,
+        "import_commit": 13417583,
+        "list": 254042,
+        "save_position": 5849958,
+        "reopen": 11574958
+      },
+      {
+        "import_read": 279000,
+        "import_inspect": 15370500,
+        "import_commit": 10691334,
+        "list": 575500,
+        "save_position": 5964416,
+        "reopen": 12330542
+      },
+      {
+        "import_read": 134042,
+        "import_inspect": 20049791,
+        "import_commit": 10499833,
+        "list": 244333,
+        "save_position": 5596500,
+        "reopen": 14017583
+      },
+      {
+        "import_read": 125584,
+        "import_inspect": 17331500,
+        "import_commit": 12175958,
+        "list": 217042,
+        "save_position": 8581167,
+        "reopen": 14000750
+      },
+      {
+        "import_read": 98166,
+        "import_inspect": 15699292,
+        "import_commit": 12602541,
+        "list": 309083,
+        "save_position": 6435208,
+        "reopen": 14227875
+      },
+      {
+        "import_read": 106917,
+        "import_inspect": 14218334,
+        "import_commit": 12303084,
+        "list": 251167,
+        "save_position": 5296708,
+        "reopen": 13997333
+      },
+      {
+        "import_read": 122625,
+        "import_inspect": 19481583,
+        "import_commit": 10624750,
+        "list": 697250,
+        "save_position": 5861000,
+        "reopen": 14119041
+      },
+      {
+        "import_read": 98875,
+        "import_inspect": 20619375,
+        "import_commit": 11902625,
+        "list": 325542,
+        "save_position": 5894167,
+        "reopen": 12912416
+      },
+      {
+        "import_read": 110250,
+        "import_inspect": 17343375,
+        "import_commit": 19629542,
+        "list": 425375,
+        "save_position": 5835250,
+        "reopen": 11881459
+      },
+      {
+        "import_read": 178083,
+        "import_inspect": 15456667,
+        "import_commit": 12408792,
+        "list": 247458,
+        "save_position": 5425583,
+        "reopen": 13853125
+      },
+      {
+        "import_read": 182791,
+        "import_inspect": 16739667,
+        "import_commit": 10569500,
+        "list": 270167,
+        "save_position": 5899833,
+        "reopen": 12157042
+      },
+      {
+        "import_read": 115583,
+        "import_inspect": 15801541,
+        "import_commit": 10811000,
+        "list": 235250,
+        "save_position": 5704875,
+        "reopen": 12503625
+      },
+      {
+        "import_read": 127375,
+        "import_inspect": 14415000,
+        "import_commit": 15095000,
+        "list": 336417,
+        "save_position": 8527333,
+        "reopen": 11692750
+      },
+      {
+        "import_read": 110875,
+        "import_inspect": 15799541,
+        "import_commit": 10844375,
+        "list": 258625,
+        "save_position": 5939791,
+        "reopen": 13449500
+      },
+      {
+        "import_read": 113041,
+        "import_inspect": 16108917,
+        "import_commit": 11276584,
+        "list": 370792,
+        "save_position": 6152083,
+        "reopen": 12455417
+      },
+      {
+        "import_read": 119709,
+        "import_inspect": 16148584,
+        "import_commit": 11329542,
+        "list": 230041,
+        "save_position": 5348000,
+        "reopen": 11432250
+      },
+      {
+        "import_read": 121750,
+        "import_inspect": 16146875,
+        "import_commit": 10635542,
+        "list": 223625,
+        "save_position": 5264125,
+        "reopen": 13060500
+      },
+      {
+        "import_read": 143541,
+        "import_inspect": 15170250,
+        "import_commit": 10353333,
+        "list": 424541,
+        "save_position": 5939542,
+        "reopen": 12978500
+      },
+      {
+        "import_read": 139208,
+        "import_inspect": 18429125,
+        "import_commit": 11291334,
+        "list": 383958,
+        "save_position": 5641000,
+        "reopen": 10532083
+      },
+      {
+        "import_read": 115125,
+        "import_inspect": 15684958,
+        "import_commit": 10909709,
+        "list": 242916,
+        "save_position": 5344375,
+        "reopen": 11333125
+      }
+    ]
+  }
+}
