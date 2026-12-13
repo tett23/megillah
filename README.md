@@ -23,8 +23,11 @@ Use **Contents** or a link in the chapter to move within the book. **Back** retu
 Install [EPUBCheck](https://www.w3.org/publishing/epubcheck/docs/installation/) and make the `epubcheck` command available on your PATH.
 
 ~~~sh
+cargo run --locked -- validate path/to/book.epub
 cargo run --locked -- validate path/to/book.epub --format json
 ~~~
+
+The default report format is `human`. Use `--format human` to select it explicitly, or `--format json` for structured output.
 
 Use `--epubcheck <PATH>` to select a different EPUBCheck executable and `--fail-on-warnings` to fail on warnings. Rust applications can call `megillah::validate_epub` with a file path and validation options. Validation runs without the macOS reader.
 
