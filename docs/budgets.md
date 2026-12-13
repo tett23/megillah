@@ -13,4 +13,4 @@ The pull request CI budget measures the median duration of up to 20 recent succe
 対象の実行が完了するまでは、予算検査の結果を未計測と表示する。
 中央値が 300 秒以下なら予算を満たす。
 
-<!-- Temporary documentation-only CI verification for ADR 0002. -->
+<!-- Temporary documentation-only CI verification. -->
