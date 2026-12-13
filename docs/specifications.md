@@ -63,7 +63,15 @@ Create a Reader from a Book to navigate and render using the same state APIs as 
 Use Reader::document in an isolated iframe with scripts disabled. Internal links have a data-megillah-href attribute. The host can intercept clicks and pass its value to Reader::follow.
 Use the current Position to persist the SHA-256 identifier, zero-based spine index, optional element ID, and byte offset in UTF-8 within the element. A host can pass a saved position to Reader::restore. A different book hash leaves the current position in place.
 
-The macOS app can pick or open a local EPUB and keeps positions in the user's local application data. It displays chapters using the same library. Integration into the Aleph application is tracked by [ADR 0001](adr/0001-epub-reader.md).
+The macOS app uses the same reader and keeps reading positions in the user's local application data. Integration into the Aleph application is tracked by [ADR 0001](adr/0001-epub-reader.md).
+
+## macOS bookshelf
+
+When started without a file path, Megillah displays its local bookshelf. **Add to Library…** registers one or more EPUB files and reports the result for each file. Direct opening through **Open EPUB…** or a launch argument leaves the bookshelf unchanged. Registration checks that the reader can open the EPUB. Use `megillah validate` for publishing checks. [ADR 0010](adr/0010-local-epub-bookshelf.md)
+
+The bookshelf keeps an app-local copy for each distinct SHA-256. It displays the primary title, creators in EPUB order, import time, and most recent open time. When the primary title is unavailable it shows the original filename. Search uses a Unicode NFKC-normalized, case-folded substring of the title or creators. The most recently opened books appear first, followed by unread books from most recently imported. Ties are ordered by hash.
+
+Opening a bookshelf entry verifies its copy and restores the saved reading position for that edition. If the position cannot be restored, the app reports the cause and starts at the beginning. Import can carry over a direct-open position when its hash matches and the bookshelf has no position. Removing a book after confirmation deletes the bookshelf copy and its position. The original remains available at its own location.
 
 ## EPUB core fuzzing
 

@@ -1,6 +1,7 @@
 //! An offline EPUB reading core shared by the standalone reader and embedders.
 
 mod archive;
+mod library;
 mod package;
 mod profile;
 mod reader;
@@ -12,6 +13,10 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::fmt;
 
+pub use library::{
+    BookId, ImportOutcome, InvalidBookId, Library, LibraryEntry, LibraryError, LibraryListing,
+    OpenedLibraryBook,
+};
 pub use profile::{ProfileTimings, ProfiledChapter, profile_chapter};
 pub use reader::{Reader, Resume};
 pub use render::{RenderSettings, RenderedChapter, render_chapter};
@@ -123,6 +128,13 @@ pub enum Node {
     Fallback(String, String),
 }
 
+/// Display metadata from the default EPUB rendition.
+#[derive(Debug, Default, Eq, PartialEq)]
+pub struct BookMetadata {
+    pub title: Option<String>,
+    pub creators: Vec<String>,
+}
+
 /// Read-only, in-memory book. Opening never creates or writes files.
 #[derive(Debug)]
 pub struct Book {
@@ -181,6 +193,10 @@ fn open_book(
 impl Book {
     pub fn sha256(&self) -> &str {
         &self.sha256
+    }
+
+    pub fn metadata(&self) -> &BookMetadata {
+        &self.package.metadata
     }
 
     pub fn contents(&self) -> &[ContentsEntry] {

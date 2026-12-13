@@ -9,12 +9,14 @@ Rust ライブラリには、ホストアプリケーションが共用できる
 ## 本を読む
 
 クローンしたリポジトリで、stable Rust を使って次のコマンドを実行します。
-**Open EPUB…** で本を選ぶか、引数の区切りの後にファイルパスを渡します。
+ファイルパスを指定せずに起動すると、本棚が開きます。
 
 ~~~sh
 cargo run --locked --features desktop
 cargo run --locked --features desktop -- path/to/book.epub
 ~~~
+
+**Add to Library…** で EPUB を一冊以上選び、本棚にコピーを保存します。書名や作成者で検索し、本を選んで読書を再開できます。**Open EPUB…** または引数の区切りの後に渡したファイルパスで、本を直接開けます。
 
 **Contents** または章内のリンクで本の中を移動します。**Back** で前の読書位置へ戻ります。**Text size** と **Vertical text** で現在の章の表示を変えます。
 
