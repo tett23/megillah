@@ -20,16 +20,17 @@ cargo run --locked --features desktop -- path/to/book.epub
 
 ## EPUB を検証する
 
-[EPUBCheck](https://www.w3.org/publishing/epubcheck/docs/installation/) をインストールし、`epubcheck` コマンドを PATH から実行できるようにします。
+[EPUBCheck](https://www.w3.org/publishing/epubcheck/docs/installation/) をインストールし、`epubcheck` コマンドを PATH から実行できるようにします。エラーや警告がある EPUB は既定で検証に失敗します。
 
 ~~~sh
 cargo run --locked -- validate path/to/book.epub
-cargo run --locked -- validate path/to/book.epub --format json
+cargo run --locked -- validate path/to/book.epub --store kindle --store apple-books
+cargo run --locked -- validate path/to/book.epub --store google-play-books --format json
 ~~~
 
-レポートの既定形式は `human` です。明示的に選ぶときは `--format human`、構造化された出力を得るときは `--format json` を使います。
+`--store` を繰り返し指定すると、EPUB 3 を Kindle、Apple Books、Kobo、Google Play Books の複数の規則で検査できます。レポートには実行した検査と、ストア側のプレビューで確認することが出ます。
 
-`--epubcheck <PATH>` で別の EPUBCheck 実行ファイルを選び、`--fail-on-warnings` で警告がある場合も失敗にできます。Rust アプリケーションからは、ファイルのパスと検証オプションを `megillah::validate_epub` に渡して呼び出せます。検証に macOS 版リーダーは不要です。
+レポートの既定形式は `human` です。構造化された出力には `--format json` を使います。`--epubcheck <PATH>` で別の EPUBCheck 実行ファイルを選べます。Rust では `megillah::validate_epub` で共通検証を、`megillah::validate_epub_for_stores` でストア別の検査を実行します。どちらも macOS 版リーダーなしで実行できます。[検証の仕様](docs/specifications.ja.md#epub-の検証)・[設計原則](docs/design-principles.md)
 
 ## EPUB の処理時間を計測する
 

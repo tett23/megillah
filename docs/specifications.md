@@ -13,13 +13,21 @@ Book::contents returns the navigation hierarchy. Book::chapter takes a zero-base
 
 ## EPUB validation
 
-Run `megillah validate <EPUB>` from the command line or call `megillah::validate_epub` from Rust. Both check a readable regular file using EPUBCheck. The executable defaults to `epubcheck` on PATH. Use `--epubcheck <PATH>` or `ValidationOptions::epubcheck` to select the executable explicitly. The input file is read without modification, and validation can run without a graphical session. [ADR 0004](adr/0004-epub-validation-cli-and-library.md)
+Run `megillah validate <EPUB>` or call `megillah::validate_epub` to check a readable regular file with EPUBCheck. The executable defaults to `epubcheck` on PATH. Use `--epubcheck <PATH>` or `ValidationOptions::epubcheck` to select a different executable. Validation preserves the input bytes and works without a graphical session. [ADR 0004](adr/0004-epub-validation-cli-and-library.md)
 
-The default output format is `human`, which displays the report as readable text. Use `--format human` to select it explicitly. `--format text` is an alias for `human`, and `--format json` prints a structured report. [ADR 0005](adr/0005-default-validation-output-to-human.md)
+The CLI fails on `error` and `warning` by default. The existing `--fail-on-warnings` option selects the same policy. The `notice` and `info` severities leave the result unchanged. The CLI and Rust callers can use `ValidationReport::passes_strict()` for the same result. [ADR 0009](adr/0009-strict-epub-validation-for-store-submission.md)
 
-The report includes the checker version, counts by severity, messages, and locations. Unknown lines and columns are represented as `null` with `--format json`. Each diagnostic keeps the EPUBCheck identifier in `source_code`. For known causes, `code` contains a Megillah identifier such as `M09100`. Codes use the stage prefix `01` for input, `09` for conformance, and `10` for checker execution and reporting. A diagnostic without a mapping keeps its original message and location with a null Megillah code.
+The default format is `human`, with `text` as an alias. `--format json` emits a structured report. Its `schema_version` is 2 and `counts` gives the number of diagnostic records at each of the four severities. EPUBCheck's `FATAL` maps to `error` and `USAGE` maps to `notice`. The report preserves external diagnostics in `source_code`, `source_severity`, and `source_message`. [ADR 0005](adr/0005-default-validation-output-to-human.md) · [ADR 0009](adr/0009-strict-epub-validation-for-store-submission.md)
 
-The command exits with 0 on success, 1 on conformance errors, and 2 on usage or execution errors. `--fail-on-warnings` also returns 1 for warnings. Completed reports go to standard output. Execution errors go to standard error. The Rust API returns a report for completed checks, including reports with conformance errors, and a coded `ValidationError` for execution failures.
+Error and warning messages describe the cause and the affected file, item, or value. The `remedy` gives a possible fix or a concrete follow-up check. Diagnostics use paths in the original EPUB. Unknown lines and columns are `null` in JSON. Human-readable output shows the position up to the level known. Codes use prefix `01` for input, `09` for conformance, `10` for checker execution and reporting, and `12` for store rules. An unmapped EPUBCheck diagnostic has a null Megillah code. [Design principles](design-principles.md)
+
+The command exits with 0 when the automated checks pass, 1 for a failed check, and 2 for invalid arguments or execution errors. Completed reports go to standard output. Execution errors go to standard error. The Rust API returns a report for completed checks and a coded `ValidationError` for execution failures.
+
+### Store-specific validation
+
+To check EPUB 3 store rules, repeat `--store` with the destinations you plan to use. Rust callers can use `megillah::validate_epub_for_stores`. The built-in rules cover the Kindle profile's unsupported MathML elements for reflowable books, the Apple Books 5,600,000-pixel limit for JPEG and PNG images, the Kobo 100,000,000-byte EPUB limit, and the Google Play Books profile's cover, MathML and scripted-content checks. [ADR 0009](adr/0009-strict-epub-validation-for-store-submission.md)
+
+All selected profiles and EPUBCheck inspect the same private temporary copy, subject to the shared core's limits. A known defect blocks only the checks that depend on the affected data. The report lists the copy's SHA-256, the checker version, the profiles and rules checked, unchecked rules with reasons, and the preview steps to complete in each destination. In JSON, the store report has `schema_version: 2`, an `epubcheck` report, and a `stores` list in request order.
 
 ## EPUB profiling
 

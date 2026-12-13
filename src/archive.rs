@@ -332,7 +332,7 @@ fn has_scheme(segment: &str) -> bool {
         && bytes.all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'+' | b'-' | b'.'))
 }
 
-fn decode_percent(text: &str) -> Option<Cow<'_, str>> {
+pub(crate) fn decode_percent(text: &str) -> Option<Cow<'_, str>> {
     if text.chars().any(char::is_control) {
         return None;
     }

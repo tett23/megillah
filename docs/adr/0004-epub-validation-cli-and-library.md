@@ -1,6 +1,6 @@
 # ADR 0004: EPUB バリデーションを CLI と Rust ライブラリから実行する
 
-Status: superseded [{"part":"CLI の呼び出しとヘルプ","by":["docs/adr/0005-default-validation-output-to-human.md"]}]
+Status: superseded [{"part":"CLI の呼び出しとヘルプ","by":["docs/adr/0005-default-validation-output-to-human.md"]},{"part":"公開前の合否、診断の重大度とレポート","by":["docs/adr/0009-strict-epub-validation-for-store-submission.md"]}]
 
 ## 文脈
 

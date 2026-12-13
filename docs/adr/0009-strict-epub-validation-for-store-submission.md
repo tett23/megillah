@@ -1,6 +1,6 @@
 # ADR 0009: EPUB の公開前検証を厳格にし、ストア別の規則を検査する
 
-Status: accepted-pending
+Status: accepted
 
 ## 文脈
 

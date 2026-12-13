@@ -1,4 +1,8 @@
-use megillah::{DiagnosticLocation, ValidationOptions, ValidationReport, validate_epub};
+use megillah::{
+    DiagnosticLocation, Store, StoreValidationReport, ValidationOptions, ValidationReport,
+    validate_epub, validate_epub_for_stores,
+};
+use serde::Serialize;
 use std::ffi::OsString;
 use std::io::{self, Write};
 use std::path::PathBuf;
@@ -8,7 +12,8 @@ const HELP: &str = "Usage: megillah validate <EPUB> [OPTIONS]
 
 Options:
   --format <human|text|json>  Report format [default: human]. text is an alias for human.
-  --fail-on-warnings         Exit with status 1 when warnings are present
+  --fail-on-warnings         Fail on EPUBCheck warnings [default]
+  --store <STORE>            Check kindle, apple-books, kobo, or google-play-books. Repeatable.
   --epubcheck <PATH>          Path to the EPUBCheck executable [default: epubcheck]
   -h, --help                 Show this help";
 
@@ -23,7 +28,7 @@ struct Options {
     input: PathBuf,
     validation: ValidationOptions,
     format: Format,
-    fail_on_warnings: bool,
+    stores: Vec<Store>,
 }
 
 enum Action {
@@ -31,11 +36,28 @@ enum Action {
     Validate(Options),
 }
 
+#[derive(Serialize)]
+#[serde(untagged)]
+enum Report {
+    Common(ValidationReport),
+    Stores(StoreValidationReport),
+}
+
+impl Report {
+    fn passes_strict(&self) -> bool {
+        match self {
+            Self::Common(report) => report.passes_strict(),
+            Self::Stores(report) => report.passes_strict(),
+        }
+    }
+}
+
 fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Action, &'static str> {
     let mut input = None;
     let mut executable = None;
     let mut format = None;
     let mut fail_on_warnings = false;
+    let mut stores = Vec::new();
     let mut positional = false;
     while let Some(arg) = args.next() {
         match arg.to_str().filter(|_| !positional) {
@@ -60,6 +82,18 @@ fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Action, &'static st
                 executable = Some(path.into());
             }
             Some("--fail-on-warnings") if !fail_on_warnings => fail_on_warnings = true,
+            Some("--store") => {
+                let store = args
+                    .next()
+                    .as_deref()
+                    .and_then(|value| value.to_str())
+                    .and_then(|value| value.parse::<Store>().ok())
+                    .ok_or("--store expects kindle, apple-books, kobo, or google-play-books")?;
+                if stores.contains(&store) {
+                    return Err("each store must be specified only once");
+                }
+                stores.push(store);
+            }
             _ if !positional && arg.as_encoded_bytes().starts_with(b"-") => {
                 return Err("unknown or repeated option");
             }
@@ -74,7 +108,7 @@ fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Action, &'static st
             epubcheck: executable,
         },
         format: format.unwrap_or_default(),
-        fail_on_warnings,
+        stores,
     }))
 }
 
@@ -90,7 +124,12 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    let report = match validate_epub(&opts.input, &opts.validation) {
+    let result = if opts.stores.is_empty() {
+        validate_epub(&opts.input, &opts.validation).map(Report::Common)
+    } else {
+        validate_epub_for_stores(&opts.input, &opts.validation, &opts.stores).map(Report::Stores)
+    };
+    let report = match result {
         Ok(report) => report,
         Err(error) => {
             eprintln!("{}", terminal_text(&error.to_string()));
@@ -102,16 +141,15 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> ExitCode {
         eprintln!("Could not write the report: {error}");
         return ExitCode::from(2);
     }
-    ExitCode::from(u8::from(!report.passes(opts.fail_on_warnings)))
+    ExitCode::from(u8::from(!report.passes_strict()))
 }
 
-fn write_report(
-    report: &ValidationReport,
-    format: Format,
-    writer: &mut impl Write,
-) -> io::Result<()> {
+fn write_report(report: &Report, format: Format, writer: &mut impl Write) -> io::Result<()> {
     match format {
-        Format::Human => write_text(report, writer)?,
+        Format::Human => match report {
+            Report::Common(report) => write_text(report, writer)?,
+            Report::Stores(report) => write_store_text(report, writer)?,
+        },
         Format::Json => {
             serde_json::to_writer(&mut *writer, report)?;
             writeln!(writer)?;
@@ -122,8 +160,8 @@ fn write_report(
 
 fn write_text(report: &ValidationReport, writer: &mut impl Write) -> io::Result<()> {
     for diagnostic in &report.diagnostics {
-        if let Some(location) = diagnostic.locations.first() {
-            write_location(writer, location)?;
+        if let Some(location) = diagnostic.locations.first().and_then(location_text) {
+            write!(writer, "{location}: ")?;
         }
         let source = terminal_text(&diagnostic.source_code);
         let message = terminal_text(&diagnostic.message);
@@ -132,10 +170,16 @@ fn write_text(report: &ValidationReport, writer: &mut impl Write) -> io::Result<
             Some(code) => writeln!(writer, "{severity}[{code}]: {message} (EPUBCheck {source})")?,
             None => writeln!(writer, "{severity}[EPUBCheck {source}]: {message}")?,
         }
-        for location in diagnostic.locations.iter().skip(1) {
-            write!(writer, "  Also at ")?;
-            write_location(writer, location)?;
-            writeln!(writer)?;
+        if let Some(remedy) = diagnostic.remedy {
+            writeln!(writer, "  Suggested fix: {}", terminal_text(remedy))?;
+        }
+        for location in diagnostic
+            .locations
+            .iter()
+            .skip(1)
+            .filter_map(location_text)
+        {
+            writeln!(writer, "  Also at {location}")?;
         }
         if diagnostic.additional_locations != 0 {
             writeln!(
@@ -149,27 +193,79 @@ fn write_text(report: &ValidationReport, writer: &mut impl Write) -> io::Result<
     let counts = report.counts;
     writeln!(
         writer,
-        "EPUBCheck {}: {} fatal, {} error, {} warning, {} usage",
+        "EPUBCheck {}: {} error, {} warning, {} notice, {} info",
         terminal_text(&report.checker_version),
-        counts.fatal,
         counts.error,
         counts.warning,
-        counts.usage
+        counts.notice,
+        counts.info
     )
 }
 
-fn write_location(writer: &mut impl Write, location: &DiagnosticLocation) -> io::Result<()> {
-    let Some(path) = &location.path else {
-        return Ok(());
-    };
-    write!(writer, "{}", terminal_text(path))?;
+fn write_store_text(report: &StoreValidationReport, writer: &mut impl Write) -> io::Result<()> {
+    write_text(&report.epubcheck, writer)?;
+    writeln!(writer, "EPUB SHA-256: {}", report.sha256)?;
+    for store in &report.stores {
+        writeln!(
+            writer,
+            "{} (profile {}): {}",
+            store.store.as_str(),
+            store.profile_version,
+            store.automatic_status.as_str()
+        )?;
+        if !store.checked_rules.is_empty() {
+            writeln!(
+                writer,
+                "  Checked rules: {}",
+                store.checked_rules.join(", ")
+            )?;
+        }
+        for unchecked in &store.unchecked_rules {
+            writeln!(
+                writer,
+                "  Not checked {}: {}",
+                unchecked.rule,
+                terminal_text(&unchecked.reason)
+            )?;
+        }
+        for diagnostic in &store.diagnostics {
+            if let Some(location) = location_text(&diagnostic.location) {
+                write!(writer, "{location}: ")?;
+            }
+            writeln!(
+                writer,
+                "{}[{}]: {} ({})",
+                diagnostic.severity.as_str(),
+                diagnostic.code,
+                terminal_text(&diagnostic.message),
+                diagnostic.rule
+            )?;
+            writeln!(
+                writer,
+                "  Suggested fix: {}",
+                terminal_text(&diagnostic.remedy)
+            )?;
+        }
+        writeln!(
+            writer,
+            "  Preview: {} ({})",
+            store.preview.instruction, store.preview.reference_url
+        )?;
+    }
+    Ok(())
+}
+
+fn location_text(location: &DiagnosticLocation) -> Option<String> {
+    use std::fmt::Write as _;
+
+    let mut text = location.path.as_deref().map(terminal_text)?.into_owned();
     if let Some(line) = location.line {
-        write!(writer, ":{line}")?;
+        write!(text, ":{line}").unwrap();
         if let Some(column) = location.column {
-            write!(writer, ":{column}")?;
+            write!(text, ":{column}").unwrap();
         }
     }
-    write!(writer, ": ")
+    Some(text)
 }
 
 // Diagnostic text can contain characters taken from the input book.

@@ -16,8 +16,10 @@ pub use profile::{ProfileTimings, ProfiledChapter, profile_chapter};
 pub use reader::{Reader, Resume};
 pub use render::{RenderSettings, RenderedChapter, render_chapter};
 pub use validation::{
-    Diagnostic, DiagnosticCode, DiagnosticLocation, DiagnosticSeverity, ValidationCounts,
-    ValidationError, ValidationOptions, ValidationReport, validate_epub,
+    AutomaticStatus, Diagnostic, DiagnosticCode, DiagnosticLocation, DiagnosticSeverity, Store,
+    StoreDiagnostic, StoreParseError, StorePreview, StoreReport, StoreValidationReport,
+    UncheckedRule, ValidationCounts, ValidationError, ValidationOptions, ValidationReport,
+    validate_epub, validate_epub_for_stores,
 };
 
 /// Scheme and origin used by the renderer's local chapter links.
