@@ -7,15 +7,15 @@ use std::process::ExitCode;
 const HELP: &str = "Usage: megillah validate <EPUB> [OPTIONS]
 
 Options:
-  --format <text|json>     Report format [default: text]
-  --fail-on-warnings      Exit with status 1 when warnings are present
-  --epubcheck <PATH>      Path to the EPUBCheck executable [default: epubcheck]
-  -h, --help              Show this help";
+  --format <human|text|json>  Report format [default: human]. text is an alias for human.
+  --fail-on-warnings         Exit with status 1 when warnings are present
+  --epubcheck <PATH>          Path to the EPUBCheck executable [default: epubcheck]
+  -h, --help                 Show this help";
 
 #[derive(Clone, Copy, Default)]
 enum Format {
     #[default]
-    Text,
+    Human,
     Json,
 }
 
@@ -44,9 +44,9 @@ fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Action, &'static st
             Some("--format") if format.is_none() => {
                 format = Some(
                     match args.next().as_deref().and_then(|value| value.to_str()) {
-                        Some("text") => Format::Text,
+                        Some("human" | "text") => Format::Human,
                         Some("json") => Format::Json,
-                        _ => return Err("--format expects text or json"),
+                        _ => return Err("--format expects human, text, or json"),
                     },
                 );
             }
@@ -111,7 +111,7 @@ fn write_report(
     writer: &mut impl Write,
 ) -> io::Result<()> {
     match format {
-        Format::Text => write_text(report, writer)?,
+        Format::Human => write_text(report, writer)?,
         Format::Json => {
             serde_json::to_writer(&mut *writer, report)?;
             writeln!(writer)?;

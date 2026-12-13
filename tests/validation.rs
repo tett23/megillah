@@ -306,3 +306,89 @@ fn adr0004_a2_headless_cli_emits_json() {
         "5.3.0"
     );
 }
+
+#[test]
+fn adr0005_i1_human_is_default_and_text_is_alias() {
+    let fixture = Fixture::new();
+    fs::write(fixture.input(), b"fixture").unwrap();
+
+    for (errors, messages) in [
+        (0, vec![]),
+        (
+            1,
+            vec![diagnostic(
+                "OPF-014",
+                "ERROR",
+                "Missing property",
+                "a.xhtml",
+                1,
+            )],
+        ),
+    ] {
+        fixture.report(&report("5.3.0", errors, 0, messages), errors as i32);
+        let default = fixture.cli(&[]);
+        assert_status(&default, errors as i32);
+        assert!(default.stderr.is_empty());
+        assert!(!default.stdout.is_empty());
+
+        for format in ["human", "text"] {
+            let output = fixture.cli(&["--format", format]);
+            assert_status(&output, errors as i32);
+            assert_eq!(output.stdout, default.stdout, "{format}");
+            assert_eq!(output.stderr, default.stderr, "{format}");
+        }
+    }
+}
+
+#[test]
+fn adr0005_i2_json_and_invalid_formats() {
+    let fixture = Fixture::new();
+    fs::write(fixture.input(), b"fixture").unwrap();
+    fixture.report(
+        &report(
+            "5.3.0",
+            1,
+            0,
+            vec![diagnostic(
+                "OPF-014",
+                "ERROR",
+                "Missing property",
+                "a.xhtml",
+                1,
+            )],
+        ),
+        1,
+    );
+
+    let default = fixture.cli(&[]);
+    let json = fixture.cli(&["--format", "json"]);
+    assert_status(&default, 1);
+    assert_status(&json, 1);
+    assert!(json.stderr.is_empty());
+    let json = serde_json::from_slice::<Value>(&json.stdout).unwrap();
+    assert_eq!(json["schema_version"], 1);
+    assert_eq!(json["diagnostics"][0]["code"], "M09100");
+
+    for args in [&["--format"][..], &["--format", ""], &["--format", "yaml"]] {
+        let output = fixture.cli(args);
+        assert_status(&output, 2);
+        assert!(output.stdout.is_empty());
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert!(stderr.contains("--format expects human, text, or json"));
+        assert!(stderr.contains("Usage: megillah validate <EPUB> [OPTIONS]"));
+    }
+}
+
+#[test]
+fn adr0005_a1_help_describes_human_default() {
+    let output = Command::new(env!("CARGO_BIN_EXE_megillah"))
+        .args(["validate", "--help"])
+        .output()
+        .unwrap();
+    assert_status(&output, 0);
+    assert!(output.stderr.is_empty());
+    let help = String::from_utf8(output.stdout).unwrap();
+    assert!(help.contains("--format <human|text|json>"));
+    assert!(help.contains("[default: human]"));
+    assert!(help.contains("text is an alias for human."));
+}

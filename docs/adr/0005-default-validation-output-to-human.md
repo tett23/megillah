@@ -1,6 +1,6 @@
 # ADR 0005: EPUB 検証レポートの既定形式を human にする
 
-Status: accepted-pending
+Status: accepted
 
 ## 文脈
 
