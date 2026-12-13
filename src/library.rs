@@ -11,6 +11,7 @@ use icu_casemap::CaseMapper;
 use icu_normalizer::ComposingNormalizer;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
+use crate::profile::measure;
 use crate::{Book, DiagnosticSeverity, Error, Limits, Position, Reader, Resume};
 
 const SCHEMA_VERSION: u8 = 1;
@@ -195,6 +196,13 @@ impl Default for ReadingState {
     }
 }
 
+#[derive(Default)]
+pub(crate) struct LibraryImportTimings {
+    pub(crate) read: u128,
+    pub(crate) inspect: u128,
+    pub(crate) commit: u128,
+}
+
 /// A host-managed directory of immutable copies of registered EPUBs.
 pub struct Library {
     root: PathBuf,
@@ -368,28 +376,44 @@ impl Library {
         require_kind(&self.root, |kind| kind.is_dir(), "a directory")?;
         Ok(sources
             .map(|(path, position)| {
-                let result = self.import_one(path, position);
+                let result = self.import_one(path, position, None);
                 let path = path.to_owned();
                 match result {
-                    Ok((id, true)) => ImportOutcome::Added { path, id },
-                    Ok((id, false)) => ImportOutcome::Duplicate { path, id },
+                    Ok((id, true, _)) => ImportOutcome::Added { path, id },
+                    Ok((id, false, _)) => ImportOutcome::Duplicate { path, id },
                     Err(error) => ImportOutcome::Failed { path, error },
                 }
             })
             .collect())
     }
 
+    pub(crate) fn profile_import(
+        &self,
+        path: &Path,
+        timings: &mut LibraryImportTimings,
+    ) -> Result<(BookId, bool, usize), LibraryError> {
+        self.import_one(path, None, Some(timings))
+    }
+
     fn import_one(
         &self,
         path: &Path,
         position: Option<&Position>,
-    ) -> Result<(BookId, bool), LibraryError> {
+        mut timings: Option<&mut LibraryImportTimings>,
+    ) -> Result<(BookId, bool, usize), LibraryError> {
         let limits = Limits::default();
-        let bytes = read_epub(path, limits.input_bytes)
-            .map_err(|e| LibraryError::new(path, e, SOURCE_REMEDY))?;
-        let (entry, position) = inspect_source(path, &bytes, limits, position)?;
-        let added = self.commit_import(&entry, &bytes, position)?;
-        Ok((entry.id, added))
+        let bytes = measure(timings.as_deref_mut().map(|stage| &mut stage.read), || {
+            read_epub(path, limits.input_bytes)
+        })
+        .map_err(|e| LibraryError::new(path, e, SOURCE_REMEDY))?;
+        let (entry, position) = measure(
+            timings.as_deref_mut().map(|stage| &mut stage.inspect),
+            || inspect_source(path, &bytes, limits, position),
+        )?;
+        let added = measure(timings.map(|stage| &mut stage.commit), || {
+            self.commit_import(&entry, &bytes, position)
+        })?;
+        Ok((entry.id, added, bytes.len()))
     }
 
     fn commit_import(
@@ -630,4 +654,4 @@ fn search_key(text: &str) -> String {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

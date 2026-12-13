@@ -99,7 +99,7 @@ pub struct ProfileError {
 }
 
 impl ProfileError {
-    fn new(
+    pub(super) fn new(
         input: &Path,
         target: impl Into<String>,
         location: Option<String>,

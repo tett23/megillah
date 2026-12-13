@@ -41,6 +41,14 @@ The JSON report from `--format json` gives `schema_version` 1, the input `sha256
 
 The Rust function `profile_epub_file` takes a path and `ProfileOptions`. It uses the same stages, input checks, and report as the CLI. Call `profile_chapter` to measure an EPUB already in memory. [ADR 0011](adr/0011-reusable-rust-library-apis.md)
 
+## Bookshelf profiling
+
+Run `megillah profile-library <EPUB>` to measure reading, inspecting, and committing the import, listing the bookshelf, saving a reading position, and reopening the book. Each trial uses an empty temporary bookshelf and restores the start of the second chapter, or the first when the book has one chapter. The trial excludes temporary-directory setup and cleanup, position preparation, and graphical rendering. [ADR 0012](adr/0012-profile-bookshelf-operations.md)
+
+`--runs <COUNT>` accepts 1 to 100 trials and defaults to 1. The human report gives the trial count and median per stage, with even-size medians rounded down to a whole nanosecond. `--format json` emits `schema_version` 1, the input `sha256` and `input_bytes`, and ordered samples with nanosecond values for `import_read`, `import_inspect`, `import_commit`, `list`, `save_position`, and `reopen`.
+
+The command reports completion when every trial succeeds with the same input hash and exits with 0. A failed trial, changed input, or output error exits with 1. Invalid arguments exit with 2.
+
 ## Chapter rendering
 
 The reader renders reflowable XHTML with an offline subset of book CSS, internal fonts and images, ruby, and basic MathML.

@@ -41,6 +41,14 @@ EPUBCheck と選択したすべてのストアの規則は、共有コアの上�
 
 Rust の `profile_epub_file` にファイルパスと `ProfileOptions` を渡すと、CLI と同じ段階と入力検査で計測し、同じ構造のレポートを返します。EPUB のバイト列をすでに持っている場合は `profile_chapter` を使います。[ADR 0011](adr/0011-reusable-rust-library-apis.md)
 
+## 本棚の処理時間の計測
+
+`megillah profile-library <EPUB>` は、登録時の読み取り、内容の検査、登録の確定、一覧の取得、読書位置の保存、再開にかかった時間を計測します。試行ごとに空の一時本棚を使い、二章目の先頭を復元します。一章だけの本では一章目の先頭を復元します。一時ディレクトリの準備と片づけ、位置の準備、GUI の描画は計測値に含めません。[ADR 0012](adr/0012-profile-bookshelf-operations.md)
+
+`--runs <COUNT>` には 1〜100 の試行数を指定でき、既定値は 1 です。人が読む形式では試行数と段階ごとの中央値を表示します。偶数個の中央値はナノ秒単位で切り捨てます。`--format json` は `schema_version` 1、入力の `sha256` と `input_bytes`、試行順のサンプルを出力します。各サンプルには `import_read`、`import_inspect`、`import_commit`、`list`、`save_position`、`reopen` の所要時間がナノ秒で入ります。
+
+すべての試行が同じ入力のハッシュで完了するとレポートを出し、終了コード 0 を返します。試行の失敗、入力の変化、出力エラーでは 1 を返します。引数の誤りでは 2 を返します。
+
 ## 章の描画
 
 リーダーは、書籍内の CSS の一部、内部フォントと画像、ルビ、基本的な MathML を使ってリフローの XHTML をオフラインで描画します。

@@ -1,0 +1,1282 @@
+{
+  "01-vertical": {
+    "schema_version": 1,
+    "sha256": "147d4cd79ab94b2930a0f11dd521386b6f1951df1043aab068b6038c7edc3959",
+    "input_bytes": 1941,
+    "spine_index": 0,
+    "samples": [
+      {
+        "read_file": 249583,
+        "archive": 751959,
+        "package": 326625,
+        "decode_spine": 875,
+        "sha256": 36125,
+        "render_chapter": 82708
+      },
+      {
+        "read_file": 68208,
+        "archive": 42916,
+        "package": 32292,
+        "decode_spine": 625,
+        "sha256": 7875,
+        "render_chapter": 8792
+      },
+      {
+        "read_file": 32000,
+        "archive": 37583,
+        "package": 30875,
+        "decode_spine": 334,
+        "sha256": 7709,
+        "render_chapter": 8792
+      },
+      {
+        "read_file": 32709,
+        "archive": 31000,
+        "package": 19375,
+        "decode_spine": 291,
+        "sha256": 7667,
+        "render_chapter": 6292
+      },
+      {
+        "read_file": 157250,
+        "archive": 42708,
+        "package": 33291,
+        "decode_spine": 708,
+        "sha256": 7791,
+        "render_chapter": 11667
+      },
+      {
+        "read_file": 42667,
+        "archive": 36750,
+        "package": 25792,
+        "decode_spine": 375,
+        "sha256": 7709,
+        "render_chapter": 7875
+      },
+      {
+        "read_file": 32709,
+        "archive": 33834,
+        "package": 20084,
+        "decode_spine": 333,
+        "sha256": 7625,
+        "render_chapter": 7166
+      },
+      {
+        "read_file": 30084,
+        "archive": 26584,
+        "package": 18917,
+        "decode_spine": 250,
+        "sha256": 7667,
+        "render_chapter": 6541
+      },
+      {
+        "read_file": 35542,
+        "archive": 25833,
+        "package": 21000,
+        "decode_spine": 250,
+        "sha256": 7583,
+        "render_chapter": 6458
+      },
+      {
+        "read_file": 29584,
+        "archive": 27084,
+        "package": 18500,
+        "decode_spine": 250,
+        "sha256": 7541,
+        "render_chapter": 5667
+      },
+      {
+        "read_file": 32959,
+        "archive": 24750,
+        "package": 14792,
+        "decode_spine": 208,
+        "sha256": 7500,
+        "render_chapter": 5459
+      },
+      {
+        "read_file": 27791,
+        "archive": 24250,
+        "package": 12375,
+        "decode_spine": 167,
+        "sha256": 7541,
+        "render_chapter": 5167
+      },
+      {
+        "read_file": 25167,
+        "archive": 21959,
+        "package": 14125,
+        "decode_spine": 167,
+        "sha256": 7500,
+        "render_chapter": 6958
+      },
+      {
+        "read_file": 27167,
+        "archive": 21583,
+        "package": 12000,
+        "decode_spine": 167,
+        "sha256": 7541,
+        "render_chapter": 5125
+      },
+      {
+        "read_file": 25250,
+        "archive": 21292,
+        "package": 11458,
+        "decode_spine": 166,
+        "sha256": 7625,
+        "render_chapter": 4833
+      },
+      {
+        "read_file": 29625,
+        "archive": 21208,
+        "package": 31208,
+        "decode_spine": 542,
+        "sha256": 7792,
+        "render_chapter": 11167
+      },
+      {
+        "read_file": 43709,
+        "archive": 37667,
+        "package": 16875,
+        "decode_spine": 375,
+        "sha256": 7750,
+        "render_chapter": 7125
+      },
+      {
+        "read_file": 33708,
+        "archive": 28458,
+        "package": 13917,
+        "decode_spine": 291,
+        "sha256": 7583,
+        "render_chapter": 5833
+      },
+      {
+        "read_file": 31292,
+        "archive": 24583,
+        "package": 12500,
+        "decode_spine": 292,
+        "sha256": 7625,
+        "render_chapter": 5250
+      },
+      {
+        "read_file": 29916,
+        "archive": 23292,
+        "package": 12042,
+        "decode_spine": 208,
+        "sha256": 7500,
+        "render_chapter": 5000
+      },
+      {
+        "read_file": 26125,
+        "archive": 22334,
+        "package": 11709,
+        "decode_spine": 250,
+        "sha256": 7625,
+        "render_chapter": 4958
+      },
+      {
+        "read_file": 29625,
+        "archive": 22083,
+        "package": 14416,
+        "decode_spine": 208,
+        "sha256": 7542,
+        "render_chapter": 4875
+      },
+      {
+        "read_file": 26625,
+        "archive": 21791,
+        "package": 11542,
+        "decode_spine": 208,
+        "sha256": 7583,
+        "render_chapter": 4750
+      },
+      {
+        "read_file": 26500,
+        "archive": 21542,
+        "package": 11291,
+        "decode_spine": 167,
+        "sha256": 7542,
+        "render_chapter": 4625
+      },
+      {
+        "read_file": 28750,
+        "archive": 21541,
+        "package": 11292,
+        "decode_spine": 208,
+        "sha256": 7541,
+        "render_chapter": 4750
+      },
+      {
+        "read_file": 24959,
+        "archive": 21459,
+        "package": 227875,
+        "decode_spine": 250,
+        "sha256": 7625,
+        "render_chapter": 8625
+      },
+      {
+        "read_file": 32708,
+        "archive": 22667,
+        "package": 11667,
+        "decode_spine": 166,
+        "sha256": 7708,
+        "render_chapter": 4959
+      },
+      {
+        "read_file": 25500,
+        "archive": 22875,
+        "package": 11250,
+        "decode_spine": 167,
+        "sha256": 7500,
+        "render_chapter": 7459
+      },
+      {
+        "read_file": 28208,
+        "archive": 21667,
+        "package": 11084,
+        "decode_spine": 209,
+        "sha256": 7500,
+        "render_chapter": 4625
+      },
+      {
+        "read_file": 26042,
+        "archive": 21166,
+        "package": 10834,
+        "decode_spine": 208,
+        "sha256": 7542,
+        "render_chapter": 4416
+      },
+      {
+        "read_file": 29000,
+        "archive": 20875,
+        "package": 10834,
+        "decode_spine": 167,
+        "sha256": 7583,
+        "render_chapter": 4375
+      }
+    ]
+  },
+  "02-technical": {
+    "schema_version": 1,
+    "sha256": "185884cc32aaca18fa1c4879bffa284d6fe1e38de989163c95bb9c327afb87dc",
+    "input_bytes": 1944,
+    "spine_index": 0,
+    "samples": [
+      {
+        "read_file": 249208,
+        "archive": 194791,
+        "package": 65166,
+        "decode_spine": 916,
+        "sha256": 12792,
+        "render_chapter": 17708
+      },
+      {
+        "read_file": 59208,
+        "archive": 34375,
+        "package": 24208,
+        "decode_spine": 375,
+        "sha256": 7709,
+        "render_chapter": 8000
+      },
+      {
+        "read_file": 33000,
+        "archive": 30959,
+        "package": 25125,
+        "decode_spine": 250,
+        "sha256": 7708,
+        "render_chapter": 8333
+      },
+      {
+        "read_file": 29917,
+        "archive": 60084,
+        "package": 37583,
+        "decode_spine": 750,
+        "sha256": 7833,
+        "render_chapter": 11000
+      },
+      {
+        "read_file": 79000,
+        "archive": 54458,
+        "package": 32333,
+        "decode_spine": 750,
+        "sha256": 8000,
+        "render_chapter": 11291
+      },
+      {
+        "read_file": 41958,
+        "archive": 43458,
+        "package": 28583,
+        "decode_spine": 375,
+        "sha256": 7791,
+        "render_chapter": 8125
+      },
+      {
+        "read_file": 31625,
+        "archive": 35125,
+        "package": 19417,
+        "decode_spine": 334,
+        "sha256": 7667,
+        "render_chapter": 7000
+      },
+      {
+        "read_file": 28375,
+        "archive": 26166,
+        "package": 19167,
+        "decode_spine": 250,
+        "sha256": 7708,
+        "render_chapter": 6333
+      },
+      {
+        "read_file": 31666,
+        "archive": 24500,
+        "package": 18750,
+        "decode_spine": 250,
+        "sha256": 7583,
+        "render_chapter": 6208
+      },
+      {
+        "read_file": 26917,
+        "archive": 25958,
+        "package": 16708,
+        "decode_spine": 208,
+        "sha256": 7708,
+        "render_chapter": 7542
+      },
+      {
+        "read_file": 29125,
+        "archive": 28208,
+        "package": 15375,
+        "decode_spine": 208,
+        "sha256": 7583,
+        "render_chapter": 5458
+      },
+      {
+        "read_file": 26750,
+        "archive": 24834,
+        "package": 12792,
+        "decode_spine": 166,
+        "sha256": 7583,
+        "render_chapter": 5209
+      },
+      {
+        "read_file": 26875,
+        "archive": 22375,
+        "package": 12250,
+        "decode_spine": 208,
+        "sha256": 7625,
+        "render_chapter": 5083
+      },
+      {
+        "read_file": 25334,
+        "archive": 22167,
+        "package": 11708,
+        "decode_spine": 166,
+        "sha256": 7625,
+        "render_chapter": 7416
+      },
+      {
+        "read_file": 25583,
+        "archive": 21666,
+        "package": 11875,
+        "decode_spine": 166,
+        "sha256": 7625,
+        "render_chapter": 4875
+      },
+      {
+        "read_file": 24708,
+        "archive": 21666,
+        "package": 11333,
+        "decode_spine": 167,
+        "sha256": 7584,
+        "render_chapter": 4792
+      },
+      {
+        "read_file": 24708,
+        "archive": 23375,
+        "package": 11166,
+        "decode_spine": 292,
+        "sha256": 7500,
+        "render_chapter": 4792
+      },
+      {
+        "read_file": 25833,
+        "archive": 21333,
+        "package": 10833,
+        "decode_spine": 167,
+        "sha256": 7667,
+        "render_chapter": 4791
+      },
+      {
+        "read_file": 24125,
+        "archive": 20834,
+        "package": 10834,
+        "decode_spine": 167,
+        "sha256": 7583,
+        "render_chapter": 4666
+      },
+      {
+        "read_file": 24292,
+        "archive": 20666,
+        "package": 52458,
+        "decode_spine": 791,
+        "sha256": 8000,
+        "render_chapter": 11000
+      },
+      {
+        "read_file": 37209,
+        "archive": 39458,
+        "package": 36125,
+        "decode_spine": 500,
+        "sha256": 7791,
+        "render_chapter": 7583
+      },
+      {
+        "read_file": 105333,
+        "archive": 30667,
+        "package": 19791,
+        "decode_spine": 333,
+        "sha256": 7708,
+        "render_chapter": 6042
+      },
+      {
+        "read_file": 46417,
+        "archive": 27875,
+        "package": 18291,
+        "decode_spine": 333,
+        "sha256": 10917,
+        "render_chapter": 7042
+      },
+      {
+        "read_file": 28583,
+        "archive": 108791,
+        "package": 12709,
+        "decode_spine": 250,
+        "sha256": 7708,
+        "render_chapter": 5375
+      },
+      {
+        "read_file": 33459,
+        "archive": 21459,
+        "package": 11209,
+        "decode_spine": 167,
+        "sha256": 7583,
+        "render_chapter": 4875
+      },
+      {
+        "read_file": 26250,
+        "archive": 20875,
+        "package": 11166,
+        "decode_spine": 209,
+        "sha256": 7584,
+        "render_chapter": 8084
+      },
+      {
+        "read_file": 26166,
+        "archive": 165833,
+        "package": 16500,
+        "decode_spine": 291,
+        "sha256": 7833,
+        "render_chapter": 7000
+      },
+      {
+        "read_file": 45417,
+        "archive": 41000,
+        "package": 12083,
+        "decode_spine": 250,
+        "sha256": 7875,
+        "render_chapter": 8334
+      },
+      {
+        "read_file": 29958,
+        "archive": 21500,
+        "package": 11000,
+        "decode_spine": 166,
+        "sha256": 7625,
+        "render_chapter": 4666
+      },
+      {
+        "read_file": 27541,
+        "archive": 20917,
+        "package": 10917,
+        "decode_spine": 125,
+        "sha256": 7625,
+        "render_chapter": 4709
+      },
+      {
+        "read_file": 25750,
+        "archive": 21166,
+        "package": 10833,
+        "decode_spine": 167,
+        "sha256": 7709,
+        "render_chapter": 4792
+      }
+    ]
+  },
+  "03-paper": {
+    "schema_version": 1,
+    "sha256": "6d2290ee53580ba770e7dd8835b6655eade937ac4c241b9c35f69fba6f863e5e",
+    "input_bytes": 1944,
+    "spine_index": 0,
+    "samples": [
+      {
+        "read_file": 307167,
+        "archive": 97666,
+        "package": 57958,
+        "decode_spine": 875,
+        "sha256": 11459,
+        "render_chapter": 17459
+      },
+      {
+        "read_file": 38500,
+        "archive": 32041,
+        "package": 22875,
+        "decode_spine": 375,
+        "sha256": 7125,
+        "render_chapter": 7667
+      },
+      {
+        "read_file": 30625,
+        "archive": 30750,
+        "package": 24917,
+        "decode_spine": 250,
+        "sha256": 6958,
+        "render_chapter": 6667
+      },
+      {
+        "read_file": 28417,
+        "archive": 26125,
+        "package": 19791,
+        "decode_spine": 250,
+        "sha256": 7042,
+        "render_chapter": 6125
+      },
+      {
+        "read_file": 31708,
+        "archive": 27208,
+        "package": 15500,
+        "decode_spine": 208,
+        "sha256": 7000,
+        "render_chapter": 5625
+      },
+      {
+        "read_file": 30333,
+        "archive": 25083,
+        "package": 20875,
+        "decode_spine": 209,
+        "sha256": 7000,
+        "render_chapter": 5542
+      },
+      {
+        "read_file": 25041,
+        "archive": 23625,
+        "package": 14500,
+        "decode_spine": 167,
+        "sha256": 7000,
+        "render_chapter": 4917
+      },
+      {
+        "read_file": 28500,
+        "archive": 21041,
+        "package": 14000,
+        "decode_spine": 166,
+        "sha256": 6917,
+        "render_chapter": 4916
+      },
+      {
+        "read_file": 26583,
+        "archive": 22166,
+        "package": 13000,
+        "decode_spine": 166,
+        "sha256": 6917,
+        "render_chapter": 6166
+      },
+      {
+        "read_file": 26458,
+        "archive": 23750,
+        "package": 14250,
+        "decode_spine": 167,
+        "sha256": 6916,
+        "render_chapter": 6417
+      },
+      {
+        "read_file": 30708,
+        "archive": 24292,
+        "package": 12959,
+        "decode_spine": 167,
+        "sha256": 6916,
+        "render_chapter": 4708
+      },
+      {
+        "read_file": 23625,
+        "archive": 21875,
+        "package": 11041,
+        "decode_spine": 167,
+        "sha256": 6958,
+        "render_chapter": 4583
+      },
+      {
+        "read_file": 24708,
+        "archive": 20416,
+        "package": 13333,
+        "decode_spine": 167,
+        "sha256": 6875,
+        "render_chapter": 6625
+      },
+      {
+        "read_file": 24791,
+        "archive": 19458,
+        "package": 10625,
+        "decode_spine": 166,
+        "sha256": 7000,
+        "render_chapter": 4708
+      },
+      {
+        "read_file": 24166,
+        "archive": 19625,
+        "package": 10500,
+        "decode_spine": 125,
+        "sha256": 7000,
+        "render_chapter": 4291
+      },
+      {
+        "read_file": 25250,
+        "archive": 19167,
+        "package": 10208,
+        "decode_spine": 167,
+        "sha256": 6875,
+        "render_chapter": 4167
+      },
+      {
+        "read_file": 28084,
+        "archive": 19250,
+        "package": 10208,
+        "decode_spine": 167,
+        "sha256": 9000,
+        "render_chapter": 4500
+      },
+      {
+        "read_file": 23209,
+        "archive": 19500,
+        "package": 10292,
+        "decode_spine": 167,
+        "sha256": 6958,
+        "render_chapter": 4292
+      },
+      {
+        "read_file": 22542,
+        "archive": 19458,
+        "package": 10208,
+        "decode_spine": 125,
+        "sha256": 6917,
+        "render_chapter": 4125
+      },
+      {
+        "read_file": 23709,
+        "archive": 19250,
+        "package": 9917,
+        "decode_spine": 167,
+        "sha256": 6958,
+        "render_chapter": 4167
+      },
+      {
+        "read_file": 23292,
+        "archive": 19125,
+        "package": 10125,
+        "decode_spine": 125,
+        "sha256": 6916,
+        "render_chapter": 4167
+      },
+      {
+        "read_file": 26625,
+        "archive": 19167,
+        "package": 12958,
+        "decode_spine": 166,
+        "sha256": 6959,
+        "render_chapter": 4209
+      },
+      {
+        "read_file": 23916,
+        "archive": 19333,
+        "package": 10167,
+        "decode_spine": 125,
+        "sha256": 6917,
+        "render_chapter": 4042
+      },
+      {
+        "read_file": 22375,
+        "archive": 19166,
+        "package": 9958,
+        "decode_spine": 125,
+        "sha256": 6875,
+        "render_chapter": 4042
+      },
+      {
+        "read_file": 25458,
+        "archive": 19083,
+        "package": 10000,
+        "decode_spine": 167,
+        "sha256": 6834,
+        "render_chapter": 4042
+      },
+      {
+        "read_file": 23250,
+        "archive": 19083,
+        "package": 9958,
+        "decode_spine": 166,
+        "sha256": 6959,
+        "render_chapter": 6459
+      },
+      {
+        "read_file": 25834,
+        "archive": 19167,
+        "package": 10041,
+        "decode_spine": 167,
+        "sha256": 6916,
+        "render_chapter": 4250
+      },
+      {
+        "read_file": 22583,
+        "archive": 19083,
+        "package": 9875,
+        "decode_spine": 167,
+        "sha256": 6958,
+        "render_chapter": 6459
+      },
+      {
+        "read_file": 23792,
+        "archive": 19542,
+        "package": 10375,
+        "decode_spine": 125,
+        "sha256": 7042,
+        "render_chapter": 4292
+      },
+      {
+        "read_file": 25042,
+        "archive": 19417,
+        "package": 9958,
+        "decode_spine": 166,
+        "sha256": 6959,
+        "render_chapter": 4042
+      },
+      {
+        "read_file": 25375,
+        "archive": 19250,
+        "package": 10083,
+        "decode_spine": 167,
+        "sha256": 6916,
+        "render_chapter": 4083
+      }
+    ]
+  },
+  "04-catalog": {
+    "schema_version": 1,
+    "sha256": "eaec6520e2c6fa5aa1b35a5f21f178442c9a88cd0f8f52076d147854d26feab8",
+    "input_bytes": 2202,
+    "spine_index": 0,
+    "samples": [
+      {
+        "read_file": 473208,
+        "archive": 132667,
+        "package": 60625,
+        "decode_spine": 1042,
+        "sha256": 12917,
+        "render_chapter": 20334
+      },
+      {
+        "read_file": 83083,
+        "archive": 36000,
+        "package": 34958,
+        "decode_spine": 292,
+        "sha256": 7958,
+        "render_chapter": 9833
+      },
+      {
+        "read_file": 31500,
+        "archive": 31500,
+        "package": 22375,
+        "decode_spine": 250,
+        "sha256": 7875,
+        "render_chapter": 7792
+      },
+      {
+        "read_file": 29583,
+        "archive": 26708,
+        "package": 16667,
+        "decode_spine": 209,
+        "sha256": 7834,
+        "render_chapter": 6917
+      },
+      {
+        "read_file": 31417,
+        "archive": 27959,
+        "package": 15584,
+        "decode_spine": 209,
+        "sha256": 9125,
+        "render_chapter": 9042
+      },
+      {
+        "read_file": 27542,
+        "archive": 24292,
+        "package": 18166,
+        "decode_spine": 167,
+        "sha256": 7834,
+        "render_chapter": 8084
+      },
+      {
+        "read_file": 25834,
+        "archive": 26750,
+        "package": 13458,
+        "decode_spine": 208,
+        "sha256": 7875,
+        "render_chapter": 6417
+      },
+      {
+        "read_file": 25625,
+        "archive": 23834,
+        "package": 13208,
+        "decode_spine": 208,
+        "sha256": 7875,
+        "render_chapter": 8375
+      },
+      {
+        "read_file": 31000,
+        "archive": 22958,
+        "package": 14792,
+        "decode_spine": 167,
+        "sha256": 9708,
+        "render_chapter": 8625
+      },
+      {
+        "read_file": 25292,
+        "archive": 156084,
+        "package": 45042,
+        "decode_spine": 833,
+        "sha256": 9375,
+        "render_chapter": 15625
+      },
+      {
+        "read_file": 68000,
+        "archive": 50042,
+        "package": 21375,
+        "decode_spine": 375,
+        "sha256": 8084,
+        "render_chapter": 8708
+      },
+      {
+        "read_file": 34458,
+        "archive": 30083,
+        "package": 15500,
+        "decode_spine": 250,
+        "sha256": 7917,
+        "render_chapter": 6833
+      },
+      {
+        "read_file": 31541,
+        "archive": 30667,
+        "package": 126875,
+        "decode_spine": 1375,
+        "sha256": 82000,
+        "render_chapter": 117458
+      },
+      {
+        "read_file": 66875,
+        "archive": 48250,
+        "package": 47875,
+        "decode_spine": 875,
+        "sha256": 8167,
+        "render_chapter": 12959
+      },
+      {
+        "read_file": 42792,
+        "archive": 549333,
+        "package": 39209,
+        "decode_spine": 875,
+        "sha256": 9375,
+        "render_chapter": 14542
+      },
+      {
+        "read_file": 58917,
+        "archive": 34959,
+        "package": 18750,
+        "decode_spine": 417,
+        "sha256": 7958,
+        "render_chapter": 13417
+      },
+      {
+        "read_file": 39708,
+        "archive": 27459,
+        "package": 15584,
+        "decode_spine": 417,
+        "sha256": 7791,
+        "render_chapter": 6875
+      },
+      {
+        "read_file": 29250,
+        "archive": 25209,
+        "package": 14042,
+        "decode_spine": 333,
+        "sha256": 7833,
+        "render_chapter": 6208
+      },
+      {
+        "read_file": 28833,
+        "archive": 60333,
+        "package": 29083,
+        "decode_spine": 750,
+        "sha256": 8083,
+        "render_chapter": 12084
+      },
+      {
+        "read_file": 50541,
+        "archive": 31750,
+        "package": 21541,
+        "decode_spine": 417,
+        "sha256": 7834,
+        "render_chapter": 8541
+      },
+      {
+        "read_file": 31875,
+        "archive": 26917,
+        "package": 14667,
+        "decode_spine": 250,
+        "sha256": 7875,
+        "render_chapter": 9000
+      },
+      {
+        "read_file": 32833,
+        "archive": 24208,
+        "package": 18542,
+        "decode_spine": 250,
+        "sha256": 7791,
+        "render_chapter": 6125
+      },
+      {
+        "read_file": 33041,
+        "archive": 23000,
+        "package": 12708,
+        "decode_spine": 166,
+        "sha256": 7792,
+        "render_chapter": 5709
+      },
+      {
+        "read_file": 29875,
+        "archive": 22584,
+        "package": 11917,
+        "decode_spine": 167,
+        "sha256": 7875,
+        "render_chapter": 5875
+      },
+      {
+        "read_file": 31333,
+        "archive": 22333,
+        "package": 11625,
+        "decode_spine": 166,
+        "sha256": 7792,
+        "render_chapter": 5750
+      },
+      {
+        "read_file": 30584,
+        "archive": 22209,
+        "package": 11625,
+        "decode_spine": 167,
+        "sha256": 7750,
+        "render_chapter": 8625
+      },
+      {
+        "read_file": 31417,
+        "archive": 22334,
+        "package": 11583,
+        "decode_spine": 208,
+        "sha256": 7916,
+        "render_chapter": 5792
+      },
+      {
+        "read_file": 27208,
+        "archive": 22000,
+        "package": 11458,
+        "decode_spine": 250,
+        "sha256": 7875,
+        "render_chapter": 5500
+      },
+      {
+        "read_file": 32375,
+        "archive": 21625,
+        "package": 11167,
+        "decode_spine": 166,
+        "sha256": 7792,
+        "render_chapter": 5375
+      },
+      {
+        "read_file": 27792,
+        "archive": 22125,
+        "package": 11375,
+        "decode_spine": 208,
+        "sha256": 7833,
+        "render_chapter": 5500
+      },
+      {
+        "read_file": 24375,
+        "archive": 21917,
+        "package": 11333,
+        "decode_spine": 167,
+        "sha256": 7750,
+        "render_chapter": 5417
+      }
+    ]
+  },
+  "64-chapters": {
+    "schema_version": 1,
+    "sha256": "b5896d1851bec71f9d2dfd67939e31660ec56d12d5281429220937b67c564934",
+    "input_bytes": 355808,
+    "spine_index": 0,
+    "samples": [
+      {
+        "read_file": 163542,
+        "archive": 5366000,
+        "package": 236792,
+        "decode_spine": 620250,
+        "sha256": 1318125,
+        "render_chapter": 162875
+      },
+      {
+        "read_file": 195625,
+        "archive": 4317167,
+        "package": 206958,
+        "decode_spine": 664958,
+        "sha256": 1368167,
+        "render_chapter": 158667
+      },
+      {
+        "read_file": 140000,
+        "archive": 4324291,
+        "package": 190917,
+        "decode_spine": 621875,
+        "sha256": 1373709,
+        "render_chapter": 307125
+      },
+      {
+        "read_file": 293500,
+        "archive": 4537333,
+        "package": 187708,
+        "decode_spine": 659125,
+        "sha256": 3004084,
+        "render_chapter": 438709
+      },
+      {
+        "read_file": 265000,
+        "archive": 6792875,
+        "package": 268125,
+        "decode_spine": 566875,
+        "sha256": 1197667,
+        "render_chapter": 141042
+      },
+      {
+        "read_file": 172459,
+        "archive": 4487458,
+        "package": 195250,
+        "decode_spine": 622250,
+        "sha256": 1311417,
+        "render_chapter": 156000
+      },
+      {
+        "read_file": 153416,
+        "archive": 3968709,
+        "package": 195834,
+        "decode_spine": 699667,
+        "sha256": 1309459,
+        "render_chapter": 149875
+      },
+      {
+        "read_file": 122167,
+        "archive": 3298083,
+        "package": 176500,
+        "decode_spine": 614166,
+        "sha256": 1362083,
+        "render_chapter": 207833
+      },
+      {
+        "read_file": 363958,
+        "archive": 5546042,
+        "package": 185833,
+        "decode_spine": 598500,
+        "sha256": 1334708,
+        "render_chapter": 152959
+      },
+      {
+        "read_file": 145042,
+        "archive": 3934458,
+        "package": 178750,
+        "decode_spine": 563875,
+        "sha256": 1200000,
+        "render_chapter": 140584
+      },
+      {
+        "read_file": 140750,
+        "archive": 4043083,
+        "package": 334583,
+        "decode_spine": 616667,
+        "sha256": 1310125,
+        "render_chapter": 155791
+      },
+      {
+        "read_file": 199625,
+        "archive": 3349708,
+        "package": 183708,
+        "decode_spine": 648333,
+        "sha256": 1423667,
+        "render_chapter": 146083
+      },
+      {
+        "read_file": 109291,
+        "archive": 3402667,
+        "package": 183000,
+        "decode_spine": 616875,
+        "sha256": 1338167,
+        "render_chapter": 147750
+      },
+      {
+        "read_file": 149291,
+        "archive": 4265500,
+        "package": 214166,
+        "decode_spine": 615125,
+        "sha256": 1443958,
+        "render_chapter": 152417
+      },
+      {
+        "read_file": 130292,
+        "archive": 3280750,
+        "package": 725042,
+        "decode_spine": 596666,
+        "sha256": 1200834,
+        "render_chapter": 147167
+      },
+      {
+        "read_file": 153084,
+        "archive": 3060167,
+        "package": 173542,
+        "decode_spine": 563708,
+        "sha256": 1374958,
+        "render_chapter": 144167
+      },
+      {
+        "read_file": 152875,
+        "archive": 3188958,
+        "package": 185792,
+        "decode_spine": 651458,
+        "sha256": 1343750,
+        "render_chapter": 151250
+      },
+      {
+        "read_file": 157250,
+        "archive": 3351167,
+        "package": 172292,
+        "decode_spine": 807709,
+        "sha256": 1399875,
+        "render_chapter": 186000
+      },
+      {
+        "read_file": 135291,
+        "archive": 3409958,
+        "package": 192458,
+        "decode_spine": 753667,
+        "sha256": 1473708,
+        "render_chapter": 158333
+      },
+      {
+        "read_file": 143791,
+        "archive": 3420375,
+        "package": 215083,
+        "decode_spine": 618292,
+        "sha256": 1332750,
+        "render_chapter": 155667
+      },
+      {
+        "read_file": 126959,
+        "archive": 3325083,
+        "package": 178334,
+        "decode_spine": 618209,
+        "sha256": 1308834,
+        "render_chapter": 140209
+      },
+      {
+        "read_file": 109875,
+        "archive": 3404459,
+        "package": 187208,
+        "decode_spine": 613875,
+        "sha256": 1322500,
+        "render_chapter": 147666
+      },
+      {
+        "read_file": 124959,
+        "archive": 3434417,
+        "package": 180709,
+        "decode_spine": 659125,
+        "sha256": 1276042,
+        "render_chapter": 141042
+      },
+      {
+        "read_file": 108666,
+        "archive": 3427167,
+        "package": 205917,
+        "decode_spine": 623916,
+        "sha256": 1428792,
+        "render_chapter": 146834
+      },
+      {
+        "read_file": 135958,
+        "archive": 3465042,
+        "package": 174417,
+        "decode_spine": 689041,
+        "sha256": 1868458,
+        "render_chapter": 153500
+      },
+      {
+        "read_file": 90667,
+        "archive": 4809959,
+        "package": 194209,
+        "decode_spine": 651584,
+        "sha256": 1896792,
+        "render_chapter": 167458
+      },
+      {
+        "read_file": 163625,
+        "archive": 3470584,
+        "package": 182625,
+        "decode_spine": 618416,
+        "sha256": 1310375,
+        "render_chapter": 766542
+      },
+      {
+        "read_file": 102541,
+        "archive": 3459958,
+        "package": 189167,
+        "decode_spine": 620584,
+        "sha256": 1309375,
+        "render_chapter": 145292
+      },
+      {
+        "read_file": 120333,
+        "archive": 3921250,
+        "package": 172583,
+        "decode_spine": 563083,
+        "sha256": 1198583,
+        "render_chapter": 135958
+      },
+      {
+        "read_file": 125750,
+        "archive": 3088625,
+        "package": 730625,
+        "decode_spine": 598958,
+        "sha256": 1506250,
+        "render_chapter": 567875
+      },
+      {
+        "read_file": 210750,
+        "archive": 3612125,
+        "package": 185500,
+        "decode_spine": 617458,
+        "sha256": 1372542,
+        "render_chapter": 148584
+      }
+    ]
+  }
+}
