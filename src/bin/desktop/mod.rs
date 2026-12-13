@@ -29,8 +29,12 @@ enum Action {
     OpenLibraryBook {
         id: String,
     },
-    RemoveLibraryBook {
+    RequestLibraryRemoval {
         id: String,
+    },
+    FinishLibraryRemoval {
+        request_id: u64,
+        confirmed: bool,
     },
     Follow {
         href: String,
@@ -73,6 +77,19 @@ struct View<'a> {
     can_next: bool,
     message: String,
     shelf: Option<ShelfView<'a>>,
+    removal: Option<RemovalView<'a>>,
+}
+
+struct RemovalRequest {
+    id: BookId,
+    request_id: u64,
+}
+
+#[derive(Serialize)]
+struct RemovalView<'a> {
+    request_id: u64,
+    title: &'a str,
+    original_file_name: &'a str,
 }
 
 enum ReadingSource {
@@ -92,6 +109,8 @@ struct App {
     shelf: Shelf,
     message: String,
     display_id: u64,
+    last_removal_request: u64,
+    pending_removal: Option<RemovalRequest>,
 }
 
 impl App {
@@ -102,6 +121,8 @@ impl App {
             shelf: Shelf::default(),
             message: String::new(),
             display_id: 0,
+            last_removal_request: 0,
+            pending_removal: None,
         }
     }
 
@@ -130,6 +151,7 @@ impl App {
                 path.display()
             );
         }
+        self.pending_removal = None;
         self.reading = Some(Reading {
             reader,
             title: path.file_name().map_or_else(
@@ -177,6 +199,7 @@ impl App {
                 if let Some(warning) = opened.diagnostic {
                     self.message = diagnostic(warning);
                 }
+                self.pending_removal = None;
                 self.reading = Some(Reading {
                     reader: opened.reader,
                     title: entry.title.clone(),
@@ -190,28 +213,42 @@ impl App {
         }
     }
 
-    fn remove_library_book(&mut self, id: &BookId) {
-        let Some(entry) = self.shelf.entry(id) else {
-            return;
+    fn removal_view(&self) -> Option<RemovalView<'_>> {
+        let request = self.pending_removal.as_ref()?;
+        let entry = self.shelf.entry(&request.id)?;
+        Some(RemovalView {
+            request_id: request.request_id,
+            title: &entry.title,
+            original_file_name: &entry.original_file_name,
+        })
+    }
+
+    fn request_library_removal(&mut self, id: &str) -> bool {
+        let Ok(id) = id.parse() else {
+            return false;
         };
-        let remove = "Remove";
-        let choice = rfd::MessageDialog::new()
-            .set_title("Remove from Library?")
-            .set_description(format!(
-                "Remove “{}” ({}) and its reading position from this library? The original EPUB will be kept.",
-                entry.title, entry.original_file_name
-            ))
-            .set_level(rfd::MessageLevel::Warning)
-            .set_buttons(rfd::MessageButtons::OkCancelCustom(
-                "Cancel".into(),
-                remove.into(),
-            ))
-            .show();
-        if choice == rfd::MessageDialogResult::Custom(remove.into())
-            && let Err(error) = self.shelf.remove(self.data_dir.as_deref(), id)
-        {
+        if self.pending_removal.is_some() || self.shelf.entry(&id).is_none() {
+            return false;
+        }
+        self.last_removal_request += 1;
+        self.pending_removal = Some(RemovalRequest {
+            id,
+            request_id: self.last_removal_request,
+        });
+        true
+    }
+
+    fn finish_library_removal(&mut self, request_id: u64, confirmed: bool) -> bool {
+        let Some(request) = self
+            .pending_removal
+            .take_if(|request| request.request_id == request_id)
+        else {
+            return false;
+        };
+        if confirmed && let Err(error) = self.shelf.remove(self.data_dir.as_deref(), &request.id) {
             self.message = error;
         }
+        true
     }
 
     fn update(&mut self, action: Action) -> bool {
@@ -240,6 +277,7 @@ impl App {
                 true
             }
             Action::ShowLibrary => {
+                self.pending_removal = None;
                 self.reading = None;
                 self.shelf.refresh(self.data_dir.as_deref());
                 true
@@ -266,13 +304,13 @@ impl App {
                 self.open_library_book(&id);
                 true
             }
-            Action::RemoveLibraryBook { id } if self.reading.is_none() => {
-                let Ok(id) = id.parse() else {
-                    return false;
-                };
-                self.remove_library_book(&id);
-                true
+            Action::RequestLibraryRemoval { id } if self.reading.is_none() => {
+                self.request_library_removal(&id)
             }
+            Action::FinishLibraryRemoval {
+                request_id,
+                confirmed,
+            } if self.reading.is_none() => self.finish_library_removal(request_id, confirmed),
             action => self.update_reading(action),
         }
     }
@@ -349,6 +387,7 @@ impl App {
             can_next: false,
             message: self.message.clone(),
             shelf: self.shelf_view(),
+            removal: self.removal_view(),
         };
         if let Some(reading) = &self.reading {
             let reader = &reading.reader;

@@ -1,6 +1,6 @@
 # ADR 0010: macOS 版にローカル EPUB の本棚を設ける
 
-Status: accepted-pending
+Status: accepted
 
 ## 文脈
 
