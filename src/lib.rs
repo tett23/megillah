@@ -4,6 +4,7 @@ mod archive;
 mod package;
 mod reader;
 mod render;
+mod validation;
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -12,6 +13,10 @@ use std::fmt;
 
 pub use reader::{Reader, Resume};
 pub use render::{RenderSettings, RenderedChapter, render_chapter};
+pub use validation::{
+    Diagnostic, DiagnosticCode, DiagnosticLocation, DiagnosticSeverity, ValidationCounts,
+    ValidationError, ValidationOptions, ValidationReport, validate_epub,
+};
 
 /// Scheme and origin used by the renderer's local chapter links.
 pub const CHAPTER_LINK_PREFIX: &str = "megillah-link://reader/";

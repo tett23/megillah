@@ -18,6 +18,16 @@ cargo run --locked --features desktop -- path/to/book.epub
 
 Use **Contents** or a link in the chapter to move within the book. **Back** returns to the previous reading position. **Text size** and **Vertical text** change the view of the current chapter.
 
+## Validate an EPUB
+
+Install [EPUBCheck](https://www.w3.org/publishing/epubcheck/docs/installation/) and make the `epubcheck` command available on your PATH.
+
+~~~sh
+cargo run --locked -- validate path/to/book.epub --format json
+~~~
+
+Use `--epubcheck <PATH>` to select a different EPUBCheck executable and `--fail-on-warnings` to fail on warnings. Rust applications can call `megillah::validate_epub` with a file path and validation options. Validation runs without the macOS reader.
+
 ## Development
 
 Install [adr-guard](https://github.com/tett23/adr-guard) and run the commands below after cloning.
