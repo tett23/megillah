@@ -6,7 +6,7 @@ license = "MIT"
 description = "Offline EPUB reading core and standalone reader"
 
 [features]
-desktop = ["dep:dirs", "dep:rfd", "dep:tao", "dep:wry", "dep:serde_json"]
+desktop = ["dep:dirs", "dep:rfd", "dep:tao", "dep:wry"]
 
 [dependencies]
 base64 = "0.22"
@@ -17,6 +17,7 @@ icu_casemap = "2.4"
 icu_normalizer = "2.4"
 roxmltree = "0.21.1"
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 sha2 = "0.10"
 zip = { version = "=9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
@@ -25,9 +26,7 @@ dirs = { version = "6", optional = true }
 rfd = { version = "0.17", optional = true }
 tao = { version = "0.38", optional = true }
 wry = { version = "0.58", optional = true }
-serde_json = { version = "1", optional = true }
 
 [[bin]]
 name = "megillah"
 path = "src/bin/megillah.rs"
-required-features = ["desktop"]

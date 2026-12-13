@@ -11,6 +11,14 @@ The core reads the archive in memory. It rejects unsafe archive paths and report
 
 Book::contents returns the navigation hierarchy. Book::chapter takes a zero-based spine index and returns the chapter's presentation tree. Book::resolve checks a reference against the manifest and returns an internal path and optional fragment.
 
+## EPUB validation
+
+Run `megillah validate <EPUB>` from the command line or call `megillah::validate_epub` from Rust. Both check a readable regular file using EPUBCheck. The executable defaults to `epubcheck` on PATH. Use `--epubcheck <PATH>` or `ValidationOptions::epubcheck` to select the executable explicitly. The input file is read without modification, and validation can run without a graphical session. [ADR 0004](adr/0004-epub-validation-cli-and-library.md)
+
+The report includes the checker version, counts by severity, messages, and locations. Unknown lines and columns are represented as `null` with `--format json`. Each diagnostic keeps the EPUBCheck identifier in `source_code`. For known causes, `code` contains a Megillah identifier such as `M09100`. Codes use the stage prefix `01` for input, `09` for conformance, and `10` for checker execution and reporting. A diagnostic without a mapping keeps its original message and location with a null Megillah code.
+
+The command exits with 0 on success, 1 on conformance errors, and 2 on usage or execution errors. `--fail-on-warnings` also returns 1 for warnings. Completed reports go to standard output. Execution errors go to standard error. The Rust API returns a report for completed checks, including reports with conformance errors, and a coded `ValidationError` for execution failures.
+
 ## Chapter rendering
 
 The reader renders reflowable XHTML with an offline subset of book CSS, internal fonts and images, ruby, and basic MathML.

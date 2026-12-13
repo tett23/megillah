@@ -18,6 +18,16 @@ cargo run --locked --features desktop -- path/to/book.epub
 
 **Contents** または章内のリンクで本の中を移動します。**Back** で前の読書位置へ戻ります。**Text size** と **Vertical text** で現在の章の表示を変えます。
 
+## EPUB を検証する
+
+[EPUBCheck](https://www.w3.org/publishing/epubcheck/docs/installation/) をインストールし、`epubcheck` コマンドを PATH から実行できるようにします。
+
+~~~sh
+cargo run --locked -- validate path/to/book.epub --format json
+~~~
+
+`--epubcheck <PATH>` で別の EPUBCheck 実行ファイルを選び、`--fail-on-warnings` で警告がある場合も失敗にできます。Rust アプリケーションからは、ファイルのパスと検証オプションを `megillah::validate_epub` に渡して呼び出せます。検証に macOS 版リーダーは不要です。
+
 ## 開発
 
 [adr-guard](https://github.com/tett23/adr-guard) をインストールし、クローン後に次のコマンドを実行します。
