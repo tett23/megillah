@@ -50,3 +50,11 @@ The macOS app can pick or open a local EPUB and keeps positions in the user's lo
 The stable Rust test suite and the [nightly fuzz workflow](../.github/workflows/fuzz-nightly.yml) call the same two target functions. The `open_epub` target opens an in-memory archive. The `render_epub_chapter` target packages XHTML and CSS into a synthetic EPUB, opens it, and renders the first chapter in horizontal and vertical writing modes. Both targets accept at most 64 KiB of mutation input and use archive limits of 128 entries, 256 KiB input, 4 MiB expanded data and 1 MiB per entry. An ordinary error from the shared core ends only the current input.
 
 The nightly workflow starts at 03:17 JST or by manual dispatch. Each target has its own Ubuntu job and uses a pinned nightly Rust toolchain, cargo-fuzz 0.13.2, libFuzzer and AddressSanitizer. Each job limits the search to 600 seconds, an input to 5 seconds and resident memory to 2 GiB. A target failure fails its job and leaves the other target running. The public summary records the target, tool versions, random seed, execution count, result and failure category. The workflow keeps failing inputs and mutated corpora out of public logs and artifacts. [ADR 0007](adr/0007-fuzz-epub-core-nightly.md)
+
+### Local fuzzing
+
+Run `sh fuzz/local.sh` to fuzz the two targets in order, starting with `open_epub`. Pass either target name to run it alone. The runner starts each target with a fresh temporary corpus seeded with the repository fixtures and uses the same pinned tools, sanitizer and input limits as the nightly jobs. [ADR 0008](adr/0008-local-epub-fuzzing.md)
+
+The default search limit is 30 seconds per target. Pass `--seconds N` with 1–600 seconds or `--runs N` with 1–2,147,483,647 executions. A run count still has a 600-second search limit. Pass `--seed N` with a nonzero 32-bit unsigned integer to use a specific libFuzzer seed.
+
+Standard output records the target, tool versions, seed, execution count and outcome. The runner deletes temporary output for successful targets and prints the local log path for a failed target. The failed target's temporary directory retains its raw log, corpus and any files saved by libFuzzer. A failure does not stop the other target. The command exits with 0 if all selected targets succeed, 1 if any fail, and 2 for invalid arguments.

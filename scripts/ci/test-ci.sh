@@ -5,6 +5,8 @@ root=$(CDPATH='' cd -- "$(dirname "$0")/../.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
+sh "$root/scripts/ci/test-fuzz-local.sh"
+
 check() {
   name=$1 expected=$2
   shift 2

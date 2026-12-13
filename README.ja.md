@@ -56,17 +56,19 @@ CI は文書だけの変更では Rust のジョブを省きます。[CI の予�
 ### EPUB コアの fuzzing
 
 Stable Rust のテストでは、二つの fuzz ターゲットに固定の変異列を渡します。
-同じターゲットを合成した種と AddressSanitizer で動かすには、版を固定したツールをインストールして実行回数を指定します。
+両方のターゲットを合成した種と AddressSanitizer で手元で動かすには、版を固定したツールをインストールしてローカル用のランナーを実行します。
 
 ~~~sh
 rustup toolchain install "$(cat fuzz/nightly.txt)" --profile minimal --component rust-src
 cargo +stable install --locked --version 0.13.2 cargo-fuzz
-sh fuzz/run.sh open_epub -runs=32
-sh fuzz/run.sh render_epub_chapter -runs=32
+sh fuzz/local.sh
+sh fuzz/local.sh open_epub --runs 1000 --seed 42
 ~~~
 
+ローカルでは既定で各ターゲットを30秒ずつ探索します。ターゲット名を指定すると一つだけ動かせます。`--seconds N` または `--runs N` で探索の上限を指定します。失敗した入力とログは手元の一時ディレクトリに保存し、ログのパスを表示します。成功した実行の一時ファイルは片付けます。
+
 GitHub Actions では毎日 03:17 JST に夜間 fuzzing を実行します。
-結果には実行回数と失敗の種類を記録します。ローカルで失敗したときは、保存したログと成果物の場所も表示します。
+結果には実行回数と失敗の種類を記録します。
 
 ## ライセンス
 

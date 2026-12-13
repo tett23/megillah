@@ -72,7 +72,7 @@ fn adr0007_i3_runner_reports_failures_without_publishing_raw_logs() {
             rustc() { printf 'fixture rustc\n'; }
             cargo() {
                 if [ "$3" = "--version" ]; then
-                    printf 'fixture cargo-fuzz\n'
+                    printf 'cargo-fuzz 0.13.2\n'
                     return 0
                 fi
                 printf '#7 pulse\nERROR: libFuzzer: timeout\nraw input text\nstat::number_of_executed_units: 8\n' >&2
