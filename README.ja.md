@@ -3,7 +3,7 @@
 この文書は[英語版 README](README.md) の機械翻訳です。英語版を正本とします。
 
 Megillah は、Golem スイート向けのオフラインで使えるリフロー型 EPUB リーダーです。
-Rust ライブラリには、ホストアプリケーションが共用できる書籍の読み込み、ナビゲーション、章のレンダラーが含まれます。
+ホストアプリケーションは Rust ライブラリを使って EPUB の閲覧、検証と計測、本棚の管理、章の表示領域の書き出しを行えます。
 単体版は macOS で利用できます。
 
 ## 本を読む
@@ -46,7 +46,7 @@ cargo run --release --locked -- profile path/to/book.epub --spine 0 --runs 5 --f
 
 ## 章の表示領域を書き出す
 
-macOS で `desktop` Cargo 機能を有効にしてビルドします。画像には PNG、Canvas 2D に座標付きの PNG タイルを描くときは JSON または CBOR を選びます。
+macOS で `desktop` または `macos-capture` Cargo 機能を有効にしてビルドします。画像には PNG、Canvas 2D に座標付きの PNG タイルを描くときは JSON または CBOR を選びます。
 
 ~~~sh
 cargo run --locked --features desktop -- export book.epub --format png --output page.png
@@ -55,6 +55,10 @@ cargo run --locked --features desktop -- export book.epub --format cbor --stream
 ~~~
 
 spine のインデックスは 0 始まりです。`--width`、`--height`、`--scale`、`--font-size`、`--writing-mode` で書き出し条件を設定します。`megillah export --help` で既定値を確認できます。[書き出し仕様](docs/specifications.ja.md#章の表示領域の書き出し)に Canvas 用のフィールドとストリームのレコードを記載しています。
+
+## Rust アプリケーションに組み込む
+
+本棚はホストが管理するディレクトリを `Library::open` に渡して開きます。一冊の EPUB を直接読む場合は `open` と `Reader` を使います。`profile_epub_file` は CLI と同じ試行データを返します。書き出しには `prepare_viewport` を使い、ホストで描画した sRGB RGBA8 の画素を渡します。macOS では `macos-capture` を有効にし、メインスレッドで `capture_macos` を呼ぶこともできます。[ホストへの組み込みの仕様](docs/specifications.ja.md#ホストへの組み込み)
 
 ## 開発
 

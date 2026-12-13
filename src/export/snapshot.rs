@@ -11,10 +11,7 @@ use objc2::{
     rc::{Retained, autoreleasepool},
     runtime::{AnyObject, ProtocolObject},
 };
-use objc2_app_kit::{
-    NSAppearance, NSAppearanceCustomization, NSAppearanceNameAqua, NSApplication,
-    NSApplicationActivationPolicy, NSImage,
-};
+use objc2_app_kit::{NSAppearance, NSAppearanceCustomization, NSAppearanceNameAqua, NSImage};
 use objc2_core_graphics::{
     CGBitmapContextCreate, CGColorSpace, CGContext, CGImageAlphaInfo, CGImageByteOrderInfo,
     CGInterpolationQuality, kCGColorSpaceSRGB,
@@ -63,12 +60,10 @@ pub(super) fn capture(
     scale: u32,
     anchor: Option<&str>,
     vertical: bool,
-) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+) -> io::Result<Vec<u8>> {
     let mtm = MainThreadMarker::new()
         .ok_or_else(|| io::Error::other("WebKit capture must run on the macOS main thread"))?;
-    Ok(autoreleasepool(|_| {
-        capture_on_main(document, width, height, scale, anchor, vertical, mtm)
-    })?)
+    autoreleasepool(|_| capture_on_main(document, width, height, scale, anchor, vertical, mtm))
 }
 
 fn capture_on_main(
@@ -80,11 +75,6 @@ fn capture_on_main(
     vertical: bool,
     mtm: MainThreadMarker,
 ) -> io::Result<Vec<u8>> {
-    let app = NSApplication::sharedApplication(mtm);
-    // A command-line process can already be prohibited from activating. No
-    // window is created even on hosts that decline to change this policy.
-    app.setActivationPolicy(NSApplicationActivationPolicy::Prohibited);
-
     let frame = rect(width, height);
     // These AppKit and WebKit objects are confined to the main thread. The chapter
     // uses the shared renderer's CSP, and page-authored JavaScript is disabled.

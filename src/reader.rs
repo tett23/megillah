@@ -56,31 +56,7 @@ impl Reader {
 
     /// Returns a self-contained chapter document for a script-disabled frame.
     pub fn document(&self) -> Result<String, Error> {
-        let chapter = self.render()?;
-        let style = chapter.style.replace('<', "\\3c ");
-        let writing_mode = if self.settings.vertical {
-            "vertical-rl"
-        } else {
-            "horizontal-tb"
-        };
-        Ok(format!(
-            concat!(
-                "<!doctype html><html><head><meta charset=\"utf-8\">",
-                "<meta http-equiv=\"Content-Security-Policy\" content=\"",
-                "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; ",
-                "base-uri 'none'; form-action 'none'; object-src 'none'\">",
-                "<style>",
-                "html{{color-scheme:light dark}}",
-                "body{{margin:clamp(16px,4vw,48px);writing-mode:{writing_mode};font-size:{size}px;line-height:1.65}}",
-                ".megillah-chapter img{{max-inline-size:100%;block-size:auto}}",
-                "{style}</style></head><body>",
-                "<main>{body}</main></body></html>"
-            ),
-            writing_mode = writing_mode,
-            style = style,
-            size = self.settings.font_size,
-            body = chapter.body,
-        ))
+        chapter_document(&self.book, self.position.spine_index, self.settings)
     }
 
     pub fn follow(&mut self, href: &str) -> Result<(), Error> {
@@ -188,37 +164,79 @@ impl Reader {
     }
 
     fn valid_position(&self, position: &Position) -> bool {
-        let Ok((path, source)) = self.book.source(position.spine_index) else {
-            return false;
-        };
-        let Ok(document) = crate::package::parse_xml(source, path) else {
-            return false;
-        };
-        let root = document.root_element();
-        let element = match position.element_id.as_deref() {
-            Some(id) => root
-                .descendants()
-                .find(|node| node.is_element() && node.attribute("id") == Some(id)),
-            None => Some(
-                root.children()
-                    .find(|node| node.has_tag_name(("http://www.w3.org/1999/xhtml", "body")))
-                    .unwrap_or(root),
-            ),
-        };
-        let Some(element) = element else {
-            return false;
-        };
-        let mut offset = position.utf8_offset;
-        for text in element
-            .descendants()
-            .filter(|node| node.is_text())
-            .filter_map(|node| node.text())
-        {
-            if offset <= text.len() {
-                return text.is_char_boundary(offset);
-            }
-            offset -= text.len();
-        }
-        offset == 0
+        valid_position(
+            &self.book,
+            position.spine_index,
+            position.element_id.as_deref(),
+            position.utf8_offset,
+        )
+        .unwrap_or(false)
     }
+}
+
+pub(crate) fn chapter_document(
+    book: &Book,
+    spine_index: usize,
+    settings: RenderSettings,
+) -> Result<String, Error> {
+    let chapter = render_chapter(book, spine_index, settings)?;
+    let style = chapter.style.replace('<', "\\3c ");
+    let writing_mode = if settings.vertical {
+        "vertical-rl"
+    } else {
+        "horizontal-tb"
+    };
+    Ok(format!(
+        concat!(
+            "<!doctype html><html><head><meta charset=\"utf-8\">",
+            "<meta http-equiv=\"Content-Security-Policy\" content=\"",
+            "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; ",
+            "base-uri 'none'; form-action 'none'; object-src 'none'\">",
+            "<style>",
+            "html{{color-scheme:light dark}}",
+            "body{{margin:clamp(16px,4vw,48px);writing-mode:{writing_mode};font-size:{size}px;line-height:1.65}}",
+            ".megillah-chapter img{{max-inline-size:100%;block-size:auto}}",
+            "{style}</style></head><body>",
+            "<main>{body}</main></body></html>"
+        ),
+        writing_mode = writing_mode,
+        style = style,
+        size = settings.font_size,
+        body = chapter.body,
+    ))
+}
+
+pub(crate) fn valid_position(
+    book: &Book,
+    spine_index: usize,
+    element_id: Option<&str>,
+    mut offset: usize,
+) -> Result<bool, Error> {
+    let (path, source) = book.source(spine_index)?;
+    let document = crate::package::parse_xml(source, path)?;
+    let root = document.root_element();
+    let element = match element_id {
+        Some(id) => root
+            .descendants()
+            .find(|node| node.is_element() && node.attribute("id") == Some(id)),
+        None => Some(
+            root.children()
+                .find(|node| node.has_tag_name(("http://www.w3.org/1999/xhtml", "body")))
+                .unwrap_or(root),
+        ),
+    };
+    let Some(element) = element else {
+        return Ok(false);
+    };
+    for text in element
+        .descendants()
+        .filter(|node| node.is_text())
+        .filter_map(|node| node.text())
+    {
+        if offset <= text.len() {
+            return Ok(text.is_char_boundary(offset));
+        }
+        offset -= text.len();
+    }
+    Ok(offset == 0)
 }

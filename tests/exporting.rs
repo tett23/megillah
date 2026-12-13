@@ -52,3 +52,49 @@ fn adr0003_i3_cli_preserves_files_and_stdout_on_failure() {
         .unwrap();
     assert_rejected(export(&oversized, stdout, &[]), 1, "input size limit");
 }
+
+#[test]
+fn adr0011_i2_shared_export() {
+    use megillah::{ExportFormat, Limits, ViewportOptions, open, prepare_viewport};
+
+    let bytes = include_bytes!("../fuzz/seeds/open_epub/minimal.epub");
+    let book = open(bytes, Limits::default()).unwrap();
+    let options = ViewportOptions {
+        width: 513,
+        height: 512,
+        ..ViewportOptions::default()
+    };
+    let prepared = prepare_viewport(&book, &options).unwrap();
+    assert_eq!(prepared.options(), &options);
+    assert!(prepared.document().contains("<main>"));
+    let length = 513 * 512 * 4;
+    assert!(prepared.with_rgba8(vec![0; length - 1]).is_err());
+    let image = prepare_viewport(&book, &options)
+        .unwrap()
+        .with_rgba8(vec![0; length])
+        .unwrap();
+    let mut png = Vec::new();
+    image.write(ExportFormat::Png, &mut png).unwrap();
+    assert!(png.starts_with(b"\x89PNG\r\n\x1a\n"));
+    let mut json = Vec::new();
+    image.write(ExportFormat::Json, &mut json).unwrap();
+    let json: serde_json::Value = serde_json::from_slice(&json).unwrap();
+    assert_eq!(json["width"], 513);
+    assert_eq!(json["tiles"].as_array().unwrap().len(), 2);
+    for format in [ExportFormat::Cbor, ExportFormat::CborSequence] {
+        let mut bytes = Vec::new();
+        image.write(format, &mut bytes).unwrap();
+        assert!(!bytes.is_empty());
+    }
+    struct Broken;
+    impl std::io::Write for Broken {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            Err(std::io::Error::other("output interrupted"))
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let error = image.write(ExportFormat::CborSequence, Broken).unwrap_err();
+    assert!(error.to_string().contains("output interrupted"));
+}

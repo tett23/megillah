@@ -39,6 +39,8 @@ The default human-readable report shows each stage's median time and the number 
 
 The JSON report from `--format json` gives `schema_version` 1, the input `sha256` and `input_bytes`, the `spine_index`, and the ordered `samples`. Each sample gives the stage times in whole nanoseconds. The command exits with code 0 and prints the report after all trials complete with the same input hash. Exit code 1 indicates a measurement failure. Exit code 2 indicates invalid arguments.
 
+The Rust function `profile_epub_file` takes a path and `ProfileOptions`. It uses the same stages, input checks, and report as the CLI. Call `profile_chapter` to measure an EPUB already in memory. [ADR 0011](adr/0011-reusable-rust-library-apis.md)
+
 ## Chapter rendering
 
 The reader renders reflowable XHTML with an offline subset of book CSS, internal fonts and images, ruby, and basic MathML.
@@ -47,7 +49,7 @@ Book scripts, form submissions, external resource loads and native host commands
 
 ## Chapter viewport export
 
-`megillah export` captures one viewport from the selected EPUB chapter on macOS with the `desktop` feature. It uses the shared chapter document and applies the same restrictions on scripts and external communication as the reader. The capture has a white background and uses light appearance. The command waits for images and fonts before taking the snapshot. [ADR 0003](adr/0003-export-epub-to-png-and-canvas.md)
+`megillah export` captures one viewport from the selected EPUB chapter on macOS with the `desktop` or `macos-capture` feature. It uses the shared chapter document and applies the same restrictions on scripts and external communication as the reader. The capture has a white background and uses light appearance. The command waits for images and fonts before taking the snapshot. [ADR 0003](adr/0003-export-epub-to-png-and-canvas.md)
 
 `--spine` takes a zero-based index and defaults to 0. `--anchor` aligns an element with the start of the viewport along the writing direction, limited by the available scroll range. When omitted the viewport starts at the beginning of the chapter. The default viewport is 1200 × 900 CSS pixels, horizontal, with an 18 CSS pixel font size. Font sizes from 10 to 48 CSS pixels are supported. `--scale` is 1 or 2 and defaults to 1. The output size is the viewport size multiplied by the scale. The result is limited to 8192 pixels per side and 16,777,216 pixels total.
 
@@ -57,6 +59,8 @@ PNG encodes the whole sRGB image. JSON and CBOR encode the same image as PNG til
 
 The command starts writing after validation and capture succeed. A file destination is atomically replaced after encoding and writing succeed. The input EPUB and its aliases are rejected as file destinations. Use `--output -` for standard output. An incomplete stream has no valid completion record.
 
+Rust hosts call `prepare_viewport` with a book and `ViewportOptions` to get the chapter document. `PreparedViewport::with_rgba8` accepts row-major sRGB RGBA8 pixels of exactly the scaled width × height × 4 bytes. `CapturedViewport::write` writes PNG, JSON, CBOR, or CBOR Sequence to a caller-owned writer. On macOS, the `macos-capture` feature also exposes `capture_macos`. Call it on the main thread. It uses a hidden WebView and preserves the host's activation policy. The `desktop` feature enables `macos-capture`. [ADR 0011](adr/0011-reusable-rust-library-apis.md)
+
 ## Host integration
 
 Create a Reader from a Book to navigate and render using the same state APIs as the standalone application.
@@ -64,6 +68,8 @@ Use Reader::document in an isolated iframe with scripts disabled. Internal links
 Use the current Position to persist the SHA-256 identifier, zero-based spine index, optional element ID, and byte offset in UTF-8 within the element. A host can pass a saved position to Reader::restore. A different book hash leaves the current position in place.
 
 The macOS app uses the same reader and keeps reading positions in the user's local application data. Integration into the Aleph application is tracked by [ADR 0001](adr/0001-epub-reader.md).
+
+Call `Library::open` with a host-managed directory to get the same bookshelf and reading positions as the standalone application. Use `import`, `list`, `open_book`, `save_position`, and `remove` to manage books and positions. An import returns an outcome per input path, in order. A listing includes diagnostics for individual damaged entries. The host owns file selection, interaction, and process exit. [ADR 0011](adr/0011-reusable-rust-library-apis.md)
 
 ## macOS bookshelf
 

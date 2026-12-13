@@ -1,6 +1,7 @@
 //! An offline EPUB reading core shared by the standalone reader and embedders.
 
 mod archive;
+mod export;
 mod library;
 mod package;
 mod profile;
@@ -13,11 +14,20 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::fmt;
 
+#[cfg(all(target_os = "macos", feature = "macos-capture"))]
+pub use export::capture_macos;
+pub use export::{
+    CapturedViewport, ExportError, ExportFormat, PreparedViewport, ViewportOptions,
+    prepare_viewport,
+};
 pub use library::{
     BookId, ImportOutcome, InvalidBookId, Library, LibraryEntry, LibraryError, LibraryListing,
     OpenedLibraryBook,
 };
-pub use profile::{ProfileTimings, ProfiledChapter, profile_chapter};
+pub use profile::{
+    ProfileError, ProfileOptions, ProfileReport, ProfileSample, ProfileTimings, ProfiledChapter,
+    profile_chapter, profile_epub_file,
+};
 pub use reader::{Reader, Resume};
 pub use render::{RenderSettings, RenderedChapter, render_chapter};
 pub use validation::{

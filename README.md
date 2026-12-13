@@ -3,7 +3,7 @@
 [日本語（機械翻訳）](README.ja.md)
 
 Megillah is an offline reader for reflowable EPUB books in the Golem suite.
-The Rust library provides book loading, navigation, and a shared chapter renderer for host applications.
+Host applications can use the Rust library to load, read, validate, and profile EPUBs, manage a bookshelf, and export a chapter viewport.
 The standalone reader is available on macOS.
 
 ## Read a book
@@ -46,7 +46,7 @@ cargo run --release --locked -- profile path/to/book.epub --spine 0 --runs 5 --f
 
 ## Export a chapter viewport
 
-Build with the `desktop` Cargo feature on macOS. Specify the EPUB and choose PNG for an image, or JSON or CBOR for PNG tiles that a Canvas 2D host can place at their reported coordinates.
+Build with the `desktop` or `macos-capture` Cargo feature on macOS. Specify the EPUB and choose PNG for an image, or JSON or CBOR for PNG tiles that a Canvas 2D host can place at their reported coordinates.
 
 ~~~sh
 cargo run --locked --features desktop -- export book.epub --format png --output page.png
@@ -55,6 +55,10 @@ cargo run --locked --features desktop -- export book.epub --format cbor --stream
 ~~~
 
 Spine indexes start at 0. Use `--width`, `--height`, `--scale`, `--font-size`, and `--writing-mode` to set the output. `megillah export --help` lists the defaults, and the [export specification](docs/specifications.md#chapter-viewport-export) describes the Canvas fields and streaming records.
+
+## Embed Megillah in a Rust application
+
+Use `Library::open` with a host-managed directory for the bookshelf, or use `open` and `Reader` to load and read an individual EPUB. Call `profile_epub_file` to get the same trial data as the CLI. For export, call `prepare_viewport` and supply sRGB RGBA8 pixels from your host renderer, or enable `macos-capture` and call `capture_macos` on the main thread. The [host integration specification](docs/specifications.md#host-integration) describes the shared APIs.
 
 ## Development
 

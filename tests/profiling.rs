@@ -162,3 +162,53 @@ fn adr0006_a1_profile_reports_without_desktop() {
     assert_eq!(report["sha256"], format!("{:x}", Sha256::digest(&bytes)));
     assert!(report["samples"][0]["render_chapter"].as_u64().is_some());
 }
+
+#[test]
+fn adr0011_i3_shared_profile() {
+    use megillah::{ProfileOptions, profile_epub_file};
+
+    let fixture = Fixture::new(&epub());
+    let input = fixture.0.join("Example book.epub");
+    for runs in [1, 100] {
+        let options = ProfileOptions {
+            runs,
+            ..ProfileOptions::default()
+        };
+        let api = serde_json::to_value(profile_epub_file(&input, &options).unwrap()).unwrap();
+        let output = fixture.run(&["--format", "json", "--runs", &runs.to_string()]);
+        assert!(output.status.success());
+        let cli: Value = serde_json::from_slice(&output.stdout).unwrap();
+        for key in ["schema_version", "sha256", "input_bytes", "spine_index"] {
+            assert_eq!(api[key], cli[key], "{key}");
+        }
+        assert_eq!(api["samples"].as_array().unwrap().len(), runs);
+        for (api, cli) in api["samples"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .zip(cli["samples"].as_array().unwrap())
+        {
+            assert_eq!(
+                api.as_object().unwrap().keys().collect::<Vec<_>>(),
+                cli.as_object().unwrap().keys().collect::<Vec<_>>()
+            );
+        }
+    }
+    let options = ProfileOptions {
+        limits: Limits {
+            input_bytes: 1,
+            ..Limits::default()
+        },
+        ..ProfileOptions::default()
+    };
+    let error = profile_epub_file(&input, &options).unwrap_err();
+    assert_eq!(error.input(), input);
+    assert!(error.to_string().contains("size limit"));
+    for runs in [0, 101] {
+        let options = ProfileOptions {
+            runs,
+            ..ProfileOptions::default()
+        };
+        assert!(profile_epub_file(&input, &options).is_err());
+    }
+}

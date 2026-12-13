@@ -1,5 +1,6 @@
-use base64::engine::general_purpose::STANDARD as BASE64;
-use megillah::{Limits, Position, Reader, RenderSettings, Resume};
+use megillah::{
+    CapturedViewport, ExportFormat, Limits, PreparedViewport, ViewportOptions, prepare_viewport,
+};
 use std::collections::HashSet;
 use std::ffi::OsString;
 use std::fs::{self, File, Metadata, OpenOptions};
@@ -8,9 +9,6 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-mod codec;
-#[cfg(all(target_os = "macos", feature = "desktop"))]
-mod snapshot;
 #[cfg(test)]
 mod tests;
 
@@ -30,25 +28,11 @@ Options:
 
 type Error = Box<dyn std::error::Error>;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Format {
-    Png,
-    Json,
-    Cbor,
-}
-
 struct Options {
     input: PathBuf,
     output: PathBuf,
-    format: Format,
-    spine_index: u32,
-    anchor: Option<String>,
-    width: u32,
-    height: u32,
-    scale: u32,
-    font_size: u16,
-    vertical: bool,
-    stream: bool,
+    format: ExportFormat,
+    viewport: ViewportOptions,
 }
 
 enum Action {
@@ -56,19 +40,17 @@ enum Action {
     Export(Options),
 }
 
-fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Action, &'static str> {
+fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Action, String> {
     let (mut input, mut output, mut format) = (None, None, None);
-    let mut spine_index = 0;
-    let mut anchor = None;
-    let (mut width, mut height, mut scale, mut font_size) = (1200, 900, 1, 18);
-    let (mut vertical, mut stream) = (false, false);
+    let mut viewport = ViewportOptions::default();
+    let mut stream = false;
     let mut seen = HashSet::new();
     let mut positional = false;
     while let Some(arg) = args.next() {
         if !positional && arg.as_encoded_bytes().starts_with(b"-") && arg != "-" {
             let flag = arg.to_str().ok_or("unknown option")?;
             if !seen.insert(arg.clone()) {
-                return Err("repeated option");
+                return Err("repeated option".into());
             }
             if flag == "--" {
                 positional = true;
@@ -86,84 +68,70 @@ fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Action, &'static st
             match flag {
                 "--output" => {
                     if value.is_empty() {
-                        return Err("--output expects a file path or -");
+                        return Err("--output expects a file path or -".into());
                     }
                     output = Some(value.into());
                 }
                 "--format" => {
                     format = Some(match text()? {
-                        "png" => Format::Png,
-                        "json" => Format::Json,
-                        "cbor" => Format::Cbor,
-                        _ => return Err("--format expects png, json, or cbor"),
+                        "png" => ExportFormat::Png,
+                        "json" => ExportFormat::Json,
+                        "cbor" => ExportFormat::Cbor,
+                        _ => return Err("--format expects png, json, or cbor".into()),
                     });
                 }
                 "--spine" => {
-                    spine_index = text()?
+                    viewport.spine_index = text()?
                         .parse()
                         .map_err(|_| "--spine expects a zero-based index")?
                 }
                 "--anchor" => {
                     let id = text()?;
                     if id.is_empty() {
-                        return Err("--anchor expects an element ID");
+                        return Err("--anchor expects an element ID".into());
                     }
-                    anchor = Some(id.to_owned());
+                    viewport.anchor = Some(id.to_owned());
                 }
-                "--width" => width = text()?.parse().map_err(|_| "--width expects an integer")?,
+                "--width" => {
+                    viewport.width = text()?.parse().map_err(|_| "--width expects an integer")?
+                }
                 "--height" => {
-                    height = text()?.parse().map_err(|_| "--height expects an integer")?
+                    viewport.height = text()?.parse().map_err(|_| "--height expects an integer")?
                 }
-                "--scale" => scale = text()?.parse().map_err(|_| "--scale expects 1 or 2")?,
+                "--scale" => {
+                    viewport.scale = text()?.parse().map_err(|_| "--scale expects 1 or 2")?
+                }
                 "--font-size" => {
-                    font_size = text()?
+                    viewport.font_size = text()?
                         .parse()
                         .map_err(|_| "--font-size expects an integer")?
                 }
                 "--writing-mode" => {
-                    vertical = match text()? {
+                    viewport.vertical = match text()? {
                         "horizontal" => false,
                         "vertical" => true,
-                        _ => return Err("--writing-mode expects horizontal or vertical"),
+                        _ => return Err("--writing-mode expects horizontal or vertical".into()),
                     };
                 }
-                _ => return Err("unknown option"),
+                _ => return Err("unknown option".into()),
             }
         } else if input.replace(arg.into()).is_some() {
-            return Err("expected exactly one EPUB path");
+            return Err("expected exactly one EPUB path".into());
         }
     }
     let format = format.ok_or("--format is required")?;
-    if stream && format != Format::Cbor {
-        return Err("--stream requires --format cbor");
-    }
-    if !matches!(scale, 1 | 2) {
-        return Err("--scale expects 1 or 2");
-    }
-    if !(10..=48).contains(&font_size) {
-        return Err("--font-size expects 10–48");
-    }
-    let out_width = u64::from(width) * u64::from(scale);
-    let out_height = u64::from(height) * u64::from(scale);
-    if !(1..=8192).contains(&out_width)
-        || !(1..=8192).contains(&out_height)
-        || out_width * out_height > 16_777_216
-    {
-        return Err("output must be 1–8192 pixels per side and at most 16777216 pixels total");
-    }
+    let format = match (format, stream) {
+        (ExportFormat::Cbor, true) => ExportFormat::CborSequence,
+        (_, true) => return Err("--stream requires --format cbor".into()),
+        (format, false) => format,
+    };
+    viewport.validate().map_err(|error| error.to_string())?;
 
     Ok(Action::Export(Options {
         input: input.ok_or("an EPUB path is required")?,
         output: output.ok_or("--output is required")?,
         format,
-        spine_index,
-        anchor,
-        width,
-        height,
-        scale,
-        font_size,
-        vertical,
-        stream,
+        viewport,
     }))
 }
 
@@ -193,8 +161,7 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> ExitCode {
 
 #[derive(Debug)]
 struct Prepared {
-    document: String,
-    sha256: String,
+    viewport: PreparedViewport,
     source: PathBuf,
     metadata: Metadata,
     output: Option<PathBuf>,
@@ -226,28 +193,8 @@ fn prepare(options: &Options) -> Result<Prepared, Error> {
     file.take(limits.input_bytes as u64 + 1)
         .read_to_end(&mut bytes)?;
     let book = megillah::open(&bytes, limits)?;
-    let spine_index = options.spine_index as usize;
-    if book.chapter_path(spine_index).is_none() {
-        return Err(io::Error::other("chapter is outside the reading order").into());
-    }
-
-    let mut reader = Reader::new(book);
-    reader.set_settings(RenderSettings {
-        vertical: options.vertical,
-        font_size: options.font_size,
-    });
-    let position = Position {
-        sha256: reader.book().sha256().to_owned(),
-        spine_index,
-        element_id: options.anchor.clone(),
-        utf8_offset: 0,
-    };
-    if reader.restore(&position) != Resume::Restored {
-        return Err(io::Error::other("anchor is unavailable in the selected chapter").into());
-    }
     Ok(Prepared {
-        document: reader.document()?,
-        sha256: position.sha256,
+        viewport: prepare_viewport(&book, &options.viewport)?,
         source,
         metadata,
         output,
@@ -256,33 +203,37 @@ fn prepare(options: &Options) -> Result<Prepared, Error> {
 
 fn export(options: &Options) -> Result<(), Error> {
     let prepared = prepare(options)?;
-    let rgba = snapshot::capture(
-        &prepared.document,
-        options.width,
-        options.height,
-        options.scale,
-        options.anchor.as_deref(),
-        options.vertical,
-    )?;
-    let header = codec::Header::new(
-        &prepared.sha256,
-        options.spine_index,
-        options.anchor.as_deref(),
-        options.width * options.scale,
-        options.height * options.scale,
-        options.scale,
-    );
+    let captured = capture(prepared.viewport)?;
     if let Some(output) = &prepared.output {
         atomic_write(output, &prepared.source, &prepared.metadata, |file| {
-            codec::write(file, options.format, options.stream, &header, &rgba)?;
+            captured.write(options.format, file)?;
             Ok(())
         })
     } else {
-        let mut out = io::stdout().lock();
-        codec::write(&mut out, options.format, options.stream, &header, &rgba)?;
-        out.flush()?;
+        captured.write(options.format, io::stdout().lock())?;
         Ok(())
     }
+}
+
+#[cfg(all(target_os = "macos", feature = "macos-capture"))]
+fn capture(viewport: PreparedViewport) -> Result<CapturedViewport, Error> {
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy};
+
+    // The standalone CLI owns its application policy. The library leaves the host's policy alone.
+    if let Some(main) = MainThreadMarker::new() {
+        NSApplication::sharedApplication(main)
+            .setActivationPolicy(NSApplicationActivationPolicy::Prohibited);
+    }
+    Ok(megillah::capture_macos(viewport)?)
+}
+
+#[cfg(not(all(target_os = "macos", feature = "macos-capture")))]
+fn capture(_: PreparedViewport) -> Result<CapturedViewport, Error> {
+    Err(io::Error::other(
+        "export requires a macOS build with the macos-capture or desktop Cargo feature",
+    )
+    .into())
 }
 
 fn absolute_output_path(path: &Path) -> io::Result<PathBuf> {
@@ -365,21 +316,4 @@ fn atomic_write(
         let _ = fs::remove_file(pending);
     }
     result
-}
-
-#[cfg(not(all(target_os = "macos", feature = "desktop")))]
-mod snapshot {
-    use super::Error;
-    use std::io;
-
-    pub(super) fn capture(
-        _: &str,
-        _: u32,
-        _: u32,
-        _: u32,
-        _: Option<&str>,
-        _: bool,
-    ) -> Result<Vec<u8>, Error> {
-        Err(io::Error::other("export requires a macOS build with the desktop Cargo feature").into())
-    }
 }
