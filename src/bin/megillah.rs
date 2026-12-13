@@ -1,6 +1,9 @@
 use std::ffi::OsStr;
 use std::process::ExitCode;
 
+#[path = "profile/mod.rs"]
+mod profile;
+
 #[path = "validate/mod.rs"]
 mod validate;
 
@@ -10,10 +13,11 @@ mod desktop;
 
 fn main() -> Result<ExitCode, Box<dyn std::error::Error>> {
     let mut args = std::env::args_os().skip(1);
-    if args.next().as_deref() == Some(OsStr::new("validate")) {
-        return Ok(validate::run(args));
+    match args.next().as_deref() {
+        Some(command) if command == OsStr::new("validate") => Ok(validate::run(args)),
+        Some(command) if command == OsStr::new("profile") => Ok(profile::run(args)),
+        _ => launch_reader(),
     }
-    launch_reader()
 }
 
 #[cfg(all(target_os = "macos", feature = "desktop"))]
@@ -28,6 +32,8 @@ fn launch_reader() -> Result<ExitCode, Box<dyn std::error::Error>> {
     eprintln!("The standalone Megillah application currently requires macOS.");
     #[cfg(target_os = "macos")]
     eprintln!("The standalone Megillah application requires the desktop Cargo feature.");
-    eprintln!("Run `megillah validate --help` for EPUB validation usage.");
+    eprintln!(
+        "Run `megillah validate --help` for validation or `megillah profile --help` for profiling."
+    );
     Ok(ExitCode::FAILURE)
 }

@@ -21,6 +21,16 @@ The report includes the checker version, counts by severity, messages, and locat
 
 The command exits with 0 on success, 1 on conformance errors, and 2 on usage or execution errors. `--fail-on-warnings` also returns 1 for warnings. Completed reports go to standard output. Execution errors go to standard error. The Rust API returns a report for completed checks, including reports with conformance errors, and a coded `ValidationError` for execution failures.
 
+## EPUB profiling
+
+Run `megillah profile <EPUB>` to time file reading, ZIP validation and extraction, package parsing, spine decoding, SHA-256 calculation, and generation of one chapter's body and style. The command uses the reader's input limit and works without the `desktop` feature. [ADR 0006](adr/0006-profile-epub-processing.md)
+
+The command measures spine index 0 once by default, with horizontal text and an 18 CSS pixel font size. Use `--spine <INDEX>` to select a zero-based spine index and `--runs <COUNT>` for 1 to 100 trials. Each trial reads the file, opens the book, and renders the chapter.
+
+The default human-readable report shows each stage's median time and the number of trials. With an even number of trials, it averages the middle two times and rounds down to a whole nanosecond.
+
+The JSON report from `--format json` gives `schema_version` 1, the input `sha256` and `input_bytes`, the `spine_index`, and the ordered `samples`. Each sample gives the stage times in whole nanoseconds. The command exits with code 0 and prints the report after all trials complete with the same input hash. Exit code 1 indicates a measurement failure. Exit code 2 indicates invalid arguments.
+
 ## Chapter rendering
 
 The reader renders reflowable XHTML with an offline subset of book CSS, internal fonts and images, ruby, and basic MathML.
