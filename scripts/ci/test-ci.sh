@@ -48,7 +48,7 @@ cd "$tmp/repo"
 git config user.name 'CI Test'
 git config user.email 'ci-test@example.invalid'
 mkdir -p src docs/research/fixtures
-touch README.md README.ja.md docs/budgets.md src/lib.rs docs/research/fixtures/book.md
+touch README.md README.ja.md docs/budgets.md docs/specifications.ja.md src/lib.rs docs/research/fixtures/book.md
 git add .
 git commit -qm initial
 base=$(git rev-parse HEAD)
@@ -68,6 +68,7 @@ check 'ADR 0002 I2: English README only' true docs_only "$base" "$(change README
 check 'ADR 0002 I2: Japanese README only' true docs_only "$base" "$(change README.ja.md)"
 docs_head=$(change docs/budgets.md)
 check 'ADR 0002 I2: budget document only' true docs_only "$base" "$docs_head"
+check "ADR 0002 I2: Japanese specification only" true docs_only "$docs_head" "$(change docs/specifications.ja.md)"
 mixed_head=$(change src/lib.rs)
 check 'ADR 0002 I2: mixed Rust and documentation changes' false docs_only "$base" "$mixed_head"
 check 'ADR 0002 I2: Markdown fixture under docs' false docs_only "$mixed_head" "$(change docs/research/fixtures/book.md)"

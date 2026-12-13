@@ -36,7 +36,7 @@ while IFS= read -r -d '' path; do
   esac
   if [[ "$path" =~ ^(README|CONTRIBUTING)(\.[a-zA-Z]{2,3}(-[a-zA-Z0-9]+)*)?\.(md|rst|adoc|txt)$ ||
         "$path" =~ ^docs/(adr|audit|audits|benchmark|benchmarks|research)/.*\.md$ ||
-        "$path" =~ ^docs/(budgets|specifications|roadmap|glossary)\.md$ ]]; then
+        "$path" =~ ^docs/(budgets|specifications|roadmap|glossary)(\.[a-zA-Z]{2,3}(-[a-zA-Z0-9]+)*)?\.md$ ]]; then
     continue
   fi
   build_required
