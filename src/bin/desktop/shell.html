@@ -28,6 +28,9 @@
   .shelf-table time { white-space: nowrap; }
   .shelf-title { text-align: start; max-width: 100%; overflow-wrap: anywhere; }
   .shelf-activity { overflow-wrap: anywhere; }
+  #remove-dialog { width: min(420px, 90vw); padding: 18px; overflow-wrap: anywhere; }
+  #remove-dialog h2 { margin: 0; font-size: 16px; }
+  .dialog-actions { display: flex; justify-content: end; gap: 8px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -75,6 +78,14 @@
     <iframe id="chapter" title="Current chapter" sandbox="allow-same-origin" hidden></iframe>
   </div>
 </main>
+<dialog id="remove-dialog" role="alertdialog" aria-labelledby="remove-heading" aria-describedby="remove-details">
+  <h2 id="remove-heading">Remove from Library?</h2>
+  <p id="remove-details"></p>
+  <div class="dialog-actions">
+    <button type="button" id="cancel-removal" autofocus>Cancel</button>
+    <button type="button" id="confirm-removal">Remove</button>
+  </div>
+</dialog>
 <script nonce="megillah-shell">
   const byId = id => document.getElementById(id);
   const chapter = byId('chapter');
@@ -89,6 +100,8 @@
   let current = null;
   let displayId = null;
   let shelfActivity = null;
+  const removeDialog = byId('remove-dialog');
+  let removalRequest = null;
 
   function send(action, fields = {}) {
     window.ipc.postMessage(JSON.stringify({action, ...fields}));
@@ -102,6 +115,17 @@
   byId('open').onclick = () => send('open');
   byId('library').onclick = () => send('show_library');
   byId('add').onclick = () => send('add_to_library');
+  function finishRemoval(confirmed) {
+    if (removalRequest !== null) {
+      send('finish_library_removal', {request_id: removalRequest.request_id, confirmed});
+    }
+  }
+  byId('cancel-removal').onclick = () => finishRemoval(false);
+  byId('confirm-removal').onclick = () => finishRemoval(true);
+  removeDialog.oncancel = event => {
+    event.preventDefault();
+    finishRemoval(false);
+  };
   byId('library-search').oninput = event => {
     send('search_library', {query: event.target.value});
   };
@@ -216,7 +240,7 @@
     remove.type = 'button';
     remove.textContent = 'Remove…';
     remove.setAttribute('aria-label', 'Remove ' + entry.title + ' from Library');
-    remove.onclick = () => send('remove_library_book', {id: entry.id});
+    remove.onclick = () => send('request_library_removal', {id: entry.id});
     actions.append(remove);
     row.append(title, creators, timeCell(entry.imported_at), timeCell(entry.last_opened_at), actions);
     return row;
@@ -249,8 +273,24 @@
     }
   }
 
+  function displayRemoval(removal) {
+    removalRequest = removal;
+    if (removal === null) {
+      if (removeDialog.open) removeDialog.close();
+      return;
+    }
+    byId('remove-details').textContent =
+      'Remove “' + removal.title + '” (' + removal.original_file_name +
+      ') and its reading position from this library? The original EPUB will be kept.';
+    if (!removeDialog.open) {
+      removeDialog.showModal();
+      byId('cancel-removal').focus();
+    }
+  }
+
   window.displayMegillah = view => {
     displayShelf(view.shelf);
+    displayRemoval(view.removal);
     const loaded = view.document !== null;
     byId('viewport').hidden = view.shelf !== null;
     byId('reader-controls').hidden = view.shelf !== null;
