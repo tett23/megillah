@@ -158,3 +158,150 @@ fn adr0010_i3_desktop_removal_requires_confirmation_for_current_request() {
     assert!(app.shelf_view().unwrap().entries.is_empty());
     assert!(input.is_file());
 }
+
+#[test]
+fn adr0013_i1_drop_resumes_registered_edition() {
+    let directory = tempfile::tempdir().unwrap();
+    let data = directory.path().join("data");
+    let original = directory.path().join("original.epub");
+    let duplicate = directory.path().join("renamed.EPUB");
+    write_epub(&original, "Original");
+    std::fs::copy(&original, &duplicate).unwrap();
+    let mut app = App::new(Some(data.clone()));
+
+    app.open(&original).unwrap();
+    assert!(app.update(Action::Step { direction: 1 }));
+    let saved = app.reading.as_ref().unwrap().reader.position().clone();
+    assert_eq!(app.drop_files(&[original]), super::DropUpdate::Opened);
+    assert_eq!(app.reading.as_ref().unwrap().reader.position(), &saved);
+    assert!(matches!(
+        &app.reading.as_ref().unwrap().source,
+        super::ReadingSource::Shelf(id) if id.as_ref() == saved.sha256
+    ));
+
+    let mut reopened = App::new(Some(data));
+    assert_eq!(reopened.drop_files(&[duplicate]), super::DropUpdate::Opened);
+    assert_eq!(reopened.reading.as_ref().unwrap().reader.position(), &saved);
+    assert_eq!(reopened.shelf.activity()[0].label, "Already in library");
+    assert_eq!(reopened.shelf.view().entries.len(), 1);
+}
+
+#[test]
+fn adr0013_i2_reports_each_dropped_file() {
+    let directory = tempfile::tempdir().unwrap();
+    let broken = directory.path().join("broken.epub");
+    let excluded = directory.path().join("text.txt");
+    let first = directory.path().join("first.epub");
+    let second = directory.path().join("second.epub");
+    std::fs::write(&broken, b"broken").unwrap();
+    write_epub(&excluded, "Wrong extension");
+    write_epub(&first, "First");
+    write_epub(&second, "Second");
+    let mut app = App::new(Some(directory.path().join("data")));
+
+    assert_eq!(
+        app.drop_files(&[broken, first, excluded, second]),
+        super::DropUpdate::Opened
+    );
+    let labels: Vec<_> = app
+        .shelf
+        .activity()
+        .iter()
+        .map(|report| report.label)
+        .collect();
+    assert_eq!(labels, ["Failed", "Added", "Failed", "Added"]);
+    assert!(app.shelf.activity()[0].message.contains("broken.epub"));
+    assert!(app.shelf.activity()[2].message.contains("text.txt"));
+    assert!(app.shelf.activity()[2].message.contains(".epub extension"));
+    assert_eq!(app.reading.as_ref().unwrap().title, "First");
+    assert_eq!(app.shelf.view().entries.len(), 2);
+}
+
+#[test]
+fn adr0013_i3_opens_first_available_book() {
+    let directory = tempfile::tempdir().unwrap();
+    let data = directory.path().join("data");
+    let first = directory.path().join("first.epub");
+    let second = directory.path().join("second.epub");
+    let third = directory.path().join("third.epub");
+    write_epub(&first, "First");
+    write_epub(&second, "Second");
+    write_epub(&third, "Third");
+    let mut app = App::new(Some(data.clone()));
+    app.import_library(std::slice::from_ref(&first));
+    let bad_copy = data
+        .join("library")
+        .join(&app.shelf.view().entries[0].id)
+        .join("book.epub");
+    std::fs::write(&bad_copy, b"broken copy").unwrap();
+
+    assert_eq!(
+        app.drop_files(&[first, second, third]),
+        super::DropUpdate::Opened
+    );
+    assert_eq!(app.reading.as_ref().unwrap().title, "Second");
+    assert!(app.shelf.activity()[0].message.contains("book.epub"));
+    assert!(app.shelf.activity()[0].message.contains("first.epub"));
+    assert_eq!(app.shelf.view().entries.len(), 3);
+
+    assert!(app.update(Action::Step { direction: 1 }));
+    let saved = app.reading.as_ref().unwrap().reader.position().clone();
+    let folder = directory.path().join("folder.epub");
+    let excluded = directory.path().join("text.txt");
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::write(&excluded, b"text").unwrap();
+    assert_eq!(
+        app.drop_files(&[folder, excluded]),
+        super::DropUpdate::Reported
+    );
+    assert_eq!(app.reading.as_ref().unwrap().reader.position(), &saved);
+    assert_eq!(app.shelf.activity().len(), 2);
+    assert!(app.shelf.activity()[0].message.contains("regular file"));
+}
+
+#[test]
+fn adr0013_i4_preserves_original() {
+    let directory = tempfile::tempdir().unwrap();
+    let original = directory.path().join("original.epub");
+    write_epub(&original, "Original");
+    let before = std::fs::read(&original).unwrap();
+    let data = directory.path().join("data");
+    let mut app = App::new(Some(data.clone()));
+
+    assert_eq!(
+        app.drop_files(std::slice::from_ref(&original)),
+        super::DropUpdate::Opened
+    );
+    assert_eq!(std::fs::read(&original).unwrap(), before);
+    let id = &app.shelf.view().entries[0].id;
+    let managed = data.join("library").join(id).join("book.epub");
+    assert_eq!(std::fs::read(managed).unwrap(), before);
+}
+
+#[test]
+fn adr0013_i5_restricts_file_drop_to_native_event() {
+    let directory = tempfile::tempdir().unwrap();
+    let first = directory.path().join("first.epub");
+    let second = directory.path().join("second.epub");
+    write_epub(&first, "First");
+    write_epub(&second, "Second");
+    let mut app = App::new(Some(directory.path().join("data")));
+    app.import_library(&[first]);
+    let id = app.shelf.view().entries[0].id.clone();
+    assert!(app.update(Action::RequestLibraryRemoval { id }));
+    let pending = app.removal_view().unwrap().request_id;
+
+    assert_eq!(app.drop_files(&[second]), super::DropUpdate::Ignored);
+    assert_eq!(app.removal_view().unwrap().request_id, pending);
+    assert!(app.update(Action::FinishLibraryRemoval {
+        request_id: pending,
+        confirmed: false,
+    }));
+    assert_eq!(app.drop_files(&[]), super::DropUpdate::Ignored);
+    assert!(app.reading.is_none());
+    assert_eq!(app.shelf.view().entries.len(), 1);
+    assert!(
+        serde_json::from_str::<Action>(r#"{"action":"file_drop","paths":["/tmp/second.epub"]}"#)
+            .is_err()
+    );
+}

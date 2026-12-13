@@ -17,6 +17,7 @@
   #viewport { position: relative; flex: 1; }
   #chapter { display: block; position: absolute; inset: 0; width: 100%; }
   #message { margin: 12px; overflow-wrap: anywhere; }
+  #reading-import-results ul { position: fixed; inset-inline: 12px; z-index: 1; width: fit-content; max-width: calc(100vw - 24px); max-height: 40vh; overflow: auto; overflow-wrap: anywhere; margin: 4px 0 0; padding: 12px 12px 12px 30px; background: Canvas; color: CanvasText; border: 1px solid GrayText; }
   #reader-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   #shelf { flex: 1; min-width: 0; padding: 18px 20px; overflow: auto; }
   #shelf h1 { margin: 0; font-size: 21px; }
@@ -38,6 +39,10 @@
 <header>
   <button type="button" id="open">Open EPUB…</button>
   <button type="button" id="library" hidden>Library</button>
+  <details id="reading-import-results" hidden>
+    <summary>Import results</summary>
+    <ul id="reading-import-activity" aria-live="polite"></ul>
+  </details>
   <div id="reader-controls" hidden>
   <button type="button" id="contents" disabled aria-controls="toc" aria-expanded="true">Contents</button>
   <button type="button" id="back" disabled>Back</button>
@@ -100,6 +105,7 @@
   let current = null;
   let displayId = null;
   let shelfActivity = null;
+  let readingActivity = null;
   const removeDialog = byId('remove-dialog');
   let removalRequest = null;
 
@@ -256,6 +262,20 @@
     }));
   }
 
+  window.displayImportActivity = (activity, reading) => {
+    const results = byId('reading-import-results');
+    results.hidden = !reading || activity.length === 0;
+    if (results.hidden) {
+      results.open = false;
+      return;
+    }
+    const serialized = JSON.stringify(activity);
+    if (readingActivity !== serialized) {
+      readingActivity = serialized;
+      fillList('reading-import-activity', activity.map(item => item.label + ' — ' + item.message));
+    }
+  };
+
   function displayShelf(shelf) {
     byId('shelf').hidden = shelf === null;
     byId('library').hidden = shelf !== null;
@@ -290,6 +310,7 @@
 
   window.displayMegillah = view => {
     displayShelf(view.shelf);
+    window.displayImportActivity(view.library_activity, view.shelf === null);
     displayRemoval(view.removal);
     const loaded = view.document !== null;
     byId('viewport').hidden = view.shelf !== null;

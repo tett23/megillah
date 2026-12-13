@@ -11,10 +11,10 @@ use tao::{
     event_loop::{ControlFlow, EventLoopBuilder},
     window::WindowBuilder,
 };
-use wry::{NewWindowResponse, WebView, WebViewBuilder};
+use wry::{DragDropEvent, NewWindowResponse, WebView, WebViewBuilder};
 
 mod shelf;
-use shelf::{Shelf, ShelfView, diagnostic, library};
+use shelf::{ImportReport, Shelf, ShelfView, diagnostic, library};
 
 #[derive(Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case")]
@@ -57,6 +57,18 @@ enum Action {
     },
 }
 
+enum AppEvent {
+    Action(Action),
+    FileDrop(Vec<PathBuf>),
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum DropUpdate {
+    Ignored,
+    Reported,
+    Opened,
+}
+
 #[derive(Serialize)]
 struct TocRow {
     label: String,
@@ -77,6 +89,7 @@ struct View<'a> {
     can_next: bool,
     message: String,
     shelf: Option<ShelfView<'a>>,
+    library_activity: &'a [ImportReport],
     removal: Option<RemovalView<'a>>,
 }
 
@@ -191,26 +204,51 @@ impl App {
     }
 
     fn open_library_book(&mut self, id: &BookId) {
-        let Some(entry) = self.shelf.entry(id) else {
-            return;
-        };
-        match Shelf::open_book(self.data_dir.as_deref(), id) {
-            Ok(opened) => {
-                if let Some(warning) = opened.diagnostic {
-                    self.message = diagnostic(warning);
+        if self.shelf.entry(id).is_some()
+            && let Err(error) = self.try_open_library_book(id)
+        {
+            self.message = error;
+            self.shelf.refresh(self.data_dir.as_deref());
+        }
+    }
+
+    fn try_open_library_book(&mut self, id: &BookId) -> Result<(), String> {
+        let entry = self.shelf.entry(id).ok_or_else(|| {
+            format!("error: {id} — the library entry is unavailable. Check the library and add the original EPUB again.")
+        })?;
+        let opened = Shelf::open_book(self.data_dir.as_deref(), id)?;
+        self.message = opened.diagnostic.map_or_else(String::new, diagnostic);
+        self.pending_removal = None;
+        self.reading = Some(Reading {
+            reader: opened.reader,
+            title: entry.title.clone(),
+            source: ReadingSource::Shelf(id.clone()),
+        });
+        Ok(())
+    }
+
+    fn drop_files(&mut self, paths: &[PathBuf]) -> DropUpdate {
+        if paths.is_empty() || self.pending_removal.is_some() {
+            return DropUpdate::Ignored;
+        }
+        self.shelf.import_dropped(self.data_dir.as_deref(), paths);
+        for index in 0..self.shelf.activity().len() {
+            if let Some(id) = self.shelf.imported_book(index) {
+                match self.try_open_library_book(&id) {
+                    Ok(()) => return DropUpdate::Opened,
+                    Err(error) => self.shelf.report_open_failure(index, &error),
                 }
-                self.pending_removal = None;
-                self.reading = Some(Reading {
-                    reader: opened.reader,
-                    title: entry.title.clone(),
-                    source: ReadingSource::Shelf(id.clone()),
-                });
-            }
-            Err(error) => {
-                self.message = error;
-                self.shelf.refresh(self.data_dir.as_deref());
             }
         }
+        DropUpdate::Reported
+    }
+
+    fn show_library_activity(&self, webview: &WebView) -> Result<(), Box<dyn std::error::Error>> {
+        webview.evaluate_script(&format!(
+            "window.displayImportActivity({}, true)",
+            serde_json::to_string(self.shelf.activity())?
+        ))?;
+        Ok(())
     }
 
     fn removal_view(&self) -> Option<RemovalView<'_>> {
@@ -387,6 +425,7 @@ impl App {
             can_next: false,
             message: self.message.clone(),
             shelf: self.shelf_view(),
+            library_activity: self.shelf.activity(),
             removal: self.removal_view(),
         };
         if let Some(reading) = &self.reading {
@@ -466,9 +505,10 @@ fn toc(entries: &[ContentsEntry], depth: usize, rows: &mut Vec<TocRow>, targets:
 const SHELL_URL: &str = "megillah://localhost/shell";
 
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let event_loop = EventLoopBuilder::<Action>::with_user_event().build();
+    let event_loop = EventLoopBuilder::<AppEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
     let links = proxy.clone();
+    let drops = proxy.clone();
     let window = WindowBuilder::new()
         .with_title("Megillah")
         .with_inner_size(tao::dpi::LogicalSize::new(1000, 740))
@@ -491,14 +531,20 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
                 return;
             }
             if let Ok(action) = serde_json::from_str(request.body()) {
-                let _ = proxy.send_event(action);
+                let _ = proxy.send_event(AppEvent::Action(action));
             }
+        })
+        .with_drag_drop_handler(move |event| {
+            if let DragDropEvent::Drop { paths, .. } = event {
+                let _ = drops.send_event(AppEvent::FileDrop(paths));
+            }
+            true
         })
         .with_navigation_handler(move |url| {
             if let Some(encoded) = url.strip_prefix(megillah::CHAPTER_LINK_PREFIX) {
                 if let Ok(bytes) = URL_SAFE_NO_PAD.decode(encoded) {
                     if let Ok(href) = String::from_utf8(bytes) {
-                        let _ = links.send_event(Action::Follow { href });
+                        let _ = links.send_event(AppEvent::Action(Action::Follow { href }));
                     }
                 }
                 return false;
@@ -517,9 +563,23 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     event_loop.run(move |event, _, flow| {
         *flow = ControlFlow::Wait;
         match event {
-            Event::UserEvent(action) => {
-                if !app.update(action) {
-                    return;
+            Event::UserEvent(event) => {
+                match event {
+                    AppEvent::Action(action) => {
+                        if !app.update(action) {
+                            return;
+                        }
+                    }
+                    AppEvent::FileDrop(paths) => match app.drop_files(&paths) {
+                        DropUpdate::Ignored => return,
+                        DropUpdate::Reported if app.reading.is_some() => {
+                            if let Err(error) = app.show_library_activity(&webview) {
+                                eprintln!("Could not display import results: {error}");
+                            }
+                            return;
+                        }
+                        DropUpdate::Reported | DropUpdate::Opened => {}
+                    },
                 }
                 if let Some(reading) = &app.reading {
                     window.set_title(&format!("{} — Megillah", reading.title));

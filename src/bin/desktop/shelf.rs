@@ -44,6 +44,8 @@ impl<'a> From<&'a LibraryEntry> for ShelfRow<'a> {
 pub(super) struct ImportReport {
     pub(super) label: &'static str,
     pub(super) message: String,
+    #[serde(skip)]
+    book_id: Option<BookId>,
 }
 
 impl Shelf {
@@ -72,7 +74,49 @@ impl Shelf {
             };
     }
 
+    pub(super) fn activity(&self) -> &[ImportReport] {
+        &self.activity
+    }
+
     pub(super) fn import(&mut self, data_dir: Option<&Path>, paths: &[PathBuf]) {
+        self.activity = Self::import_reports(data_dir, paths);
+        self.refresh(data_dir);
+    }
+
+    pub(super) fn import_dropped(&mut self, data_dir: Option<&Path>, paths: &[PathBuf]) {
+        let epubs: Vec<_> = paths.iter().filter(|path| is_epub(path)).cloned().collect();
+        let mut reports = Self::import_reports(data_dir, &epubs).into_iter();
+        self.activity = paths
+        .iter()
+        .map(|path| {
+            if is_epub(path) {
+                reports.next().expect("one report per EPUB")
+            } else {
+                ImportReport {
+                    label: "Failed",
+                    message: format!(
+                        "error: {} — the file does not have an .epub extension. Drop a local EPUB file.",
+                        path.display()
+                    ),
+                    book_id: None,
+                }
+            }
+        })
+        .collect();
+        self.refresh(data_dir);
+    }
+
+    pub(super) fn imported_book(&self, index: usize) -> Option<BookId> {
+        self.activity[index].book_id.clone()
+    }
+
+    pub(super) fn report_open_failure(&mut self, index: usize, error: &str) {
+        let message = &mut self.activity[index].message;
+        message.push_str(" — Could not open the library copy. ");
+        message.push_str(error);
+    }
+
+    fn import_reports(data_dir: Option<&Path>, paths: &[PathBuf]) -> Vec<ImportReport> {
         let result = library(data_dir).and_then(|library| {
             let sources = paths
                 .iter()
@@ -87,17 +131,17 @@ impl Shelf {
                 .collect::<Vec<_>>();
             library.import_with_positions(&sources).map_err(diagnostic)
         });
-        self.activity = match result {
+        match result {
             Ok(outcomes) => outcomes.into_iter().map(ImportReport::from).collect(),
             Err(error) => paths
                 .iter()
                 .map(|path| ImportReport {
                     label: "Failed",
                     message: format!("{} — {error}", path.display()),
+                    book_id: None,
                 })
                 .collect(),
-        };
-        self.refresh(data_dir);
+        }
     }
 
     pub(super) fn entry(&self, id: &BookId) -> Option<&LibraryEntry> {
@@ -118,20 +162,28 @@ impl Shelf {
     }
 }
 
+fn is_epub(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("epub"))
+}
+
 impl From<ImportOutcome> for ImportReport {
     fn from(outcome: ImportOutcome) -> Self {
         match outcome {
-            ImportOutcome::Added { path, .. } => Self {
+            ImportOutcome::Added { path, id } => Self {
                 label: "Added",
                 message: path.display().to_string(),
+                book_id: Some(id),
             },
-            ImportOutcome::Duplicate { path, .. } => Self {
+            ImportOutcome::Duplicate { path, id } => Self {
                 label: "Already in library",
                 message: path.display().to_string(),
+                book_id: Some(id),
             },
             ImportOutcome::Failed { error, .. } => Self {
                 label: "Failed",
                 message: diagnostic(error),
+                book_id: None,
             },
         }
     }

@@ -16,6 +16,8 @@ cargo run --locked --features desktop
 cargo run --locked --features desktop -- path/to/book.epub
 ~~~
 
+Finder から本棚か読書画面に EPUB をドロップすると、本棚に登録し、最初に開ける本を表示します。結果は本棚の一覧か、読書画面の **Import results** で確認できます。
+
 **Add to Library…** で EPUB を一冊以上選び、本棚にコピーを保存します。書名や作成者で検索し、本を選んで読書を再開できます。**Open EPUB…** または引数の区切りの後に渡したファイルパスで、本を直接開けます。
 
 **Contents** または章内のリンクで本の中を移動します。**Back** で前の読書位置へ戻ります。**Text size** と **Vertical text** で現在の章の表示を変えます。

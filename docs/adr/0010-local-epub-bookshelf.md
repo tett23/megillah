@@ -1,6 +1,6 @@
 # ADR 0010: macOS 版にローカル EPUB の本棚を設ける
 
-Status: accepted
+Status: superseded [{"part":"登録と一覧","by":["docs/adr/0013-open-and-import-dropped-epubs.md"],"kind":"supplement"}]
 
 ## 文脈
 
