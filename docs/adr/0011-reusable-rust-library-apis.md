@@ -1,6 +1,6 @@
 # ADR 0011: 本棚、書き出し、計測を Rust API から使えるようにする
 
-Status: accepted-pending
+Status: accepted
 
 ## 文脈
 
