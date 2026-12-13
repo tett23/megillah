@@ -1,6 +1,6 @@
 # ADR 0008: EPUB コアの fuzzing をローカルで実行する
 
-Status: accepted-pending
+Status: accepted
 
 ## 文脈
 

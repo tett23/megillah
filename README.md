@@ -56,17 +56,19 @@ CI skips the Rust job for documentation-only changes. The [CI budget](docs/budge
 ### Fuzz the EPUB core
 
 The stable test suite runs a fixed set of mutations against both fuzz targets.
-To run the same targets with AddressSanitizer on synthetic seeds, install the pinned tools and set a short run count.
+To run both targets locally with AddressSanitizer on synthetic seeds, install the pinned tools and use the local runner.
 
 ~~~sh
 rustup toolchain install "$(cat fuzz/nightly.txt)" --profile minimal --component rust-src
 cargo +stable install --locked --version 0.13.2 cargo-fuzz
-sh fuzz/run.sh open_epub -runs=32
-sh fuzz/run.sh render_epub_chapter -runs=32
+sh fuzz/local.sh
+sh fuzz/local.sh open_epub --runs 1000 --seed 42
 ~~~
 
+The local runner searches for 30 seconds per target by default. Select a single target by name or set the search limit with `--seconds N` or `--runs N`. The runner saves failed inputs and logs in a private temporary directory and prints the log path. It removes temporary output after successful runs.
+
 The nightly GitHub Actions workflow runs the full search at 03:17 JST.
-Its results show run counts and failure categories. Local failures also print the path to the private log and artifacts.
+Its results show run counts and failure categories.
 
 ## License
 
