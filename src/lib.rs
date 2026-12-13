@@ -3,6 +3,7 @@
 mod archive;
 mod export;
 mod library;
+mod library_profile;
 mod package;
 mod profile;
 mod reader;
@@ -24,6 +25,7 @@ pub use library::{
     BookId, ImportOutcome, InvalidBookId, Library, LibraryEntry, LibraryError, LibraryListing,
     OpenedLibraryBook,
 };
+pub use library_profile::{LibraryProfileReport, LibraryProfileSample, profile_library_file};
 pub use profile::{
     ProfileError, ProfileOptions, ProfileReport, ProfileSample, ProfileTimings, ProfiledChapter,
     profile_chapter, profile_epub_file,

@@ -19,6 +19,7 @@ fn main() -> Result<ExitCode, Box<dyn std::error::Error>> {
     match args.next().as_deref() {
         Some(command) if command == OsStr::new("validate") => Ok(validate::run(args)),
         Some(command) if command == OsStr::new("profile") => Ok(profile::run(args)),
+        Some(command) if command == OsStr::new("profile-library") => Ok(profile::run_library(args)),
         Some(command) if command == OsStr::new("export") => Ok(export::run(args)),
         _ => launch_reader(),
     }
@@ -37,7 +38,7 @@ fn launch_reader() -> Result<ExitCode, Box<dyn std::error::Error>> {
     #[cfg(target_os = "macos")]
     eprintln!("The standalone Megillah application requires the desktop Cargo feature.");
     eprintln!(
-        "Run `megillah validate --help`, `megillah profile --help`, or `megillah export --help` for command usage."
+        "Run `megillah validate --help`, `megillah profile --help`, `megillah profile-library --help`, or `megillah export --help` for command usage."
     );
     Ok(ExitCode::FAILURE)
 }

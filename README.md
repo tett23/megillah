@@ -44,6 +44,14 @@ cargo run --release --locked -- profile path/to/book.epub --spine 0 --runs 5 --f
 
 `--spine` selects a chapter in the EPUB reading order, starting at 0. The default report shows the median time per stage. The JSON report includes each trial's stage times in nanoseconds.
 
+To measure the bookshelf separately, run:
+
+~~~sh
+cargo run --release --locked -- profile-library path/to/book.epub --runs 31 --format json
+~~~
+
+Each trial measures import, listing, position saving, and reopening in a fresh temporary bookshelf. The default report shows stage medians. [Bookshelf profiling specification](docs/specifications.md#bookshelf-profiling)
+
 ## Export a chapter viewport
 
 Build with the `desktop` or `macos-capture` Cargo feature on macOS. Specify the EPUB and choose PNG for an image, or JSON or CBOR for PNG tiles that a Canvas 2D host can place at their reported coordinates.

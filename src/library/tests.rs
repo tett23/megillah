@@ -3,7 +3,7 @@ use std::sync::Barrier;
 use tempfile::tempdir;
 use zip::write::SimpleFileOptions;
 
-fn epub(root: &Path, name: &str, metadata: &str, second: &str) -> PathBuf {
+pub(crate) fn epub(root: &Path, name: &str, metadata: &str, second: &str) -> PathBuf {
     let path = root.join(name);
     let mut zip = zip::ZipWriter::new(File::create(&path).unwrap());
     let package = format!(

@@ -44,6 +44,14 @@ cargo run --release --locked -- profile path/to/book.epub --spine 0 --runs 5 --f
 
 `--spine` は EPUB の読書順で章を選びます。先頭の章は 0 です。既定のレポートには段階ごとの中央値を表示します。JSON レポートでは試行ごとに各段階の時間をナノ秒で出力します。
 
+本棚の処理時間は次のコマンドで計測します。
+
+~~~sh
+cargo run --release --locked -- profile-library path/to/book.epub --runs 31 --format json
+~~~
+
+試行ごとに空の一時本棚を作り、登録、一覧、読書位置の保存、再開を計測します。既定のレポートには段階ごとの中央値を表示します。[本棚の処理時間の計測仕様](docs/specifications.ja.md#本棚の処理時間の計測)
+
 ## 章の表示領域を書き出す
 
 macOS で `desktop` または `macos-capture` Cargo 機能を有効にしてビルドします。画像には PNG、Canvas 2D に座標付きの PNG タイルを描くときは JSON または CBOR を選びます。
