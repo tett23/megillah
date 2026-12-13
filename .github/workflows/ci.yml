@@ -1,0 +1,79 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  adr:
+    runs-on: ubuntu-24.04
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: tett23/adr-guard@5d3187d7d8a818c1130a42bffd316f8011de2385 # v0.14.0
+        with:
+          base: ${{ env.BASE_SHA }}
+          head: ${{ env.HEAD_SHA }}
+          allow-status: true
+          allow-links: true
+      - name: Check documents
+        shell: bash
+        run: |
+          test -s README.md
+          test -s README.ja.md
+          git ls-files -z -- ':(top,glob)README*.md' ':(top,glob)CONTRIBUTING*.md' \
+            ':(glob)docs/**/*.md' ':(exclude,glob)docs/**/fixtures/**' ':(exclude,glob)docs/**/testdata/**' |
+            xargs -0 ruby scripts/ci/check-doc-links.rb
+          base=$BASE_SHA
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            base=$(git merge-base "$BASE_SHA" "$HEAD_SHA" 2>/dev/null) || base=
+          fi
+          if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base=$(git hash-object -t tree /dev/null)
+          fi
+          git diff --check "$base" "$HEAD_SHA"
+      - id: classify
+        shell: bash
+        run: |
+          result=false
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            check="$RUNNER_TEMP/docs-only.sh"
+            if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] &&
+               git show "$BASE_SHA:scripts/ci/docs-only.sh" > "$check" 2>/dev/null; then
+              result=$(bash "$check" "$GITHUB_EVENT_NAME" "$BASE_SHA" "$HEAD_SHA") || result=false
+            fi
+          else
+            result=$(bash scripts/ci/docs-only.sh "$GITHUB_EVENT_NAME" "$BASE_SHA" "$HEAD_SHA") || result=false
+          fi
+          [[ "$result" == true ]] || result=false
+          printf 'docs_only=%s\n' "$result" >> "$GITHUB_OUTPUT"
+  build:
+    needs: adr
+    if: needs.adr.outputs.docs_only != 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check CI scripts
+        run: sh scripts/ci/test-ci.sh
+      - name: Check Rust project
+        shell: bash
+        run: |
+          if [[ ! -f Cargo.toml ]]; then
+            echo "Cargo checks are unavailable until the root Cargo.toml is added."
+            exit 0
+          fi
+          rustup toolchain install stable --profile minimal --component rustfmt
+          cargo +stable fmt --all -- --check
+          cargo +stable build --locked
+          cargo +stable test --locked
