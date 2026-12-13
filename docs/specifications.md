@@ -37,6 +37,18 @@ The reader renders reflowable XHTML with an offline subset of book CSS, internal
 It renders fallback text for unsupported content and identifies the source item where applicable.
 Book scripts, form submissions, external resource loads and native host commands are blocked.
 
+## Chapter viewport export
+
+`megillah export` captures one viewport from the selected EPUB chapter on macOS with the `desktop` feature. It uses the shared chapter document and applies the same restrictions on scripts and external communication as the reader. The capture has a white background and uses light appearance. The command waits for images and fonts before taking the snapshot. [ADR 0003](adr/0003-export-epub-to-png-and-canvas.md)
+
+`--spine` takes a zero-based index and defaults to 0. `--anchor` aligns an element with the start of the viewport along the writing direction, limited by the available scroll range. When omitted the viewport starts at the beginning of the chapter. The default viewport is 1200 × 900 CSS pixels, horizontal, with an 18 CSS pixel font size. Font sizes from 10 to 48 CSS pixels are supported. `--scale` is 1 or 2 and defaults to 1. The output size is the viewport size multiplied by the scale. The result is limited to 8192 pixels per side and 16,777,216 pixels total.
+
+PNG encodes the whole sRGB image. JSON and CBOR encode the same image as PNG tiles up to 512 × 512 output pixels. The version 1 document contains `version`, `sha256`, `spineIndex`, `anchor`, `width`, `height`, `scale`, and `tiles`. Each tile contains `x`, `y`, `width`, `height`, and `png`. JSON represents `png` as Base64 and CBOR uses a byte string. The receiving host can initialize the Canvas drawing buffer to `width` by `height` and place each decoded tile at its output pixel coordinates. Tiles run left to right within each row, from the top row down.
+
+`--format cbor --stream` writes a CBOR Sequence. Each record is a two-element array. The `header` record contains the document fields except `tiles`, each `tile` record contains one tile, and the `end` record carries the tile count. A receiver can draw each tile when it arrives and recognizes completion after the tiles cover the drawing buffer and the final count matches. Standard output flushes after the header and each tile.
+
+The command starts writing after validation and capture succeed. A file destination is atomically replaced after encoding and writing succeed. The input EPUB and its aliases are rejected as file destinations. Use `--output -` for standard output. An incomplete stream has no valid completion record.
+
 ## Host integration
 
 Create a Reader from a Book to navigate and render using the same state APIs as the standalone application.

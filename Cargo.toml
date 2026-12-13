@@ -6,7 +6,7 @@ license = "MIT"
 description = "Offline EPUB reading core and standalone reader"
 
 [features]
-desktop = ["dep:dirs", "dep:rfd", "dep:tao", "dep:wry"]
+desktop = ["dep:dirs", "dep:rfd", "dep:tao", "dep:wry", "dep:block2", "dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation", "dep:objc2-core-graphics", "dep:objc2-web-kit"]
 
 [dependencies]
 base64 = "0.22"
@@ -22,6 +22,12 @@ sha2 = "0.10"
 zip = { version = "=9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
+block2 = { version = "0.6", optional = true }
+objc2 = { version = "0.6", optional = true }
+objc2-app-kit = { version = "0.3", optional = true, default-features = false, features = ["NSAppearance", "NSApplication", "NSColor", "NSGraphicsContext", "NSImage", "NSImageRep", "NSRunningApplication", "NSView", "objc2-core-graphics"] }
+objc2-foundation = { version = "0.3", optional = true, default-features = false, features = ["NSDate", "NSError", "NSGeometry", "NSRunLoop", "NSString", "NSValue"] }
+objc2-core-graphics = { version = "0.3", optional = true, default-features = false, features = ["CGBitmapContext", "CGColorSpace", "CGContext", "CGImage"] }
+objc2-web-kit = { version = "0.3", optional = true, default-features = false, features = ["WKContentWorld", "WKFrameInfo", "WKNavigation", "WKNavigationDelegate", "WKSnapshotConfiguration", "WKWebView", "WKWebViewConfiguration", "WKWebpagePreferences", "WKWebsiteDataStore", "block2", "objc2-app-kit"] }
 dirs = { version = "6", optional = true }
 rfd = { version = "0.17", optional = true }
 tao = { version = "0.38", optional = true }
@@ -30,3 +36,7 @@ wry = { version = "0.58", optional = true }
 [[bin]]
 name = "megillah"
 path = "src/bin/megillah.rs"
+
+[dev-dependencies]
+png = "0.18"
+tempfile = "3"

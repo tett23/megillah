@@ -41,6 +41,18 @@ cargo run --release --locked -- profile path/to/book.epub --spine 0 --runs 5 --f
 
 `--spine` selects a chapter in the EPUB reading order, starting at 0. The default report shows the median time per stage. The JSON report includes each trial's stage times in nanoseconds.
 
+## Export a chapter viewport
+
+Build with the `desktop` Cargo feature on macOS. Specify the EPUB and choose PNG for an image, or JSON or CBOR for PNG tiles that a Canvas 2D host can place at their reported coordinates.
+
+~~~sh
+cargo run --locked --features desktop -- export book.epub --format png --output page.png
+cargo run --locked --features desktop -- export book.epub --format json --spine 2 --anchor note --output chapter.json
+cargo run --locked --features desktop -- export book.epub --format cbor --stream --output - > chapter.cborseq
+~~~
+
+Spine indexes start at 0. Use `--width`, `--height`, `--scale`, `--font-size`, and `--writing-mode` to set the output. `megillah export --help` lists the defaults, and the [export specification](docs/specifications.md#chapter-viewport-export) describes the Canvas fields and streaming records.
+
 ## Development
 
 Install [adr-guard](https://github.com/tett23/adr-guard) and run the commands below after cloning.
