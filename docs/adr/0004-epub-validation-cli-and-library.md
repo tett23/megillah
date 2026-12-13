@@ -1,6 +1,6 @@
 # ADR 0004: EPUB バリデーションを CLI と Rust ライブラリから実行する
 
-Status: proposed
+Status: accepted-pending
 
 ## 文脈
 
