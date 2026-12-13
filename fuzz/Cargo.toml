@@ -1,0 +1,29 @@
+[package]
+name = "megillah-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+megillah = { path = ".." }
+zip = { version = "=9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[[bin]]
+name = "open_epub"
+path = "fuzz_targets/open_epub.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "render_epub_chapter"
+path = "fuzz_targets/render_epub_chapter.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

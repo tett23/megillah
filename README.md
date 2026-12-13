@@ -53,6 +53,21 @@ cargo test --locked
 The [specification](docs/specifications.md) describes the library, supported content, and host integration.
 CI skips the Rust job for documentation-only changes. The [CI budget](docs/budgets.md) caps the median pull request CI duration at 300 seconds.
 
+### Fuzz the EPUB core
+
+The stable test suite runs a fixed set of mutations against both fuzz targets.
+To run the same targets with AddressSanitizer on synthetic seeds, install the pinned tools and set a short run count.
+
+~~~sh
+rustup toolchain install "$(cat fuzz/nightly.txt)" --profile minimal --component rust-src
+cargo +stable install --locked --version 0.13.2 cargo-fuzz
+sh fuzz/run.sh open_epub -runs=32
+sh fuzz/run.sh render_epub_chapter -runs=32
+~~~
+
+The nightly GitHub Actions workflow runs the full search at 03:17 JST.
+Its results show run counts and failure categories. Local failures also print the path to the private log and artifacts.
+
 ## License
 
 Megillah is licensed under the [MIT License](LICENSE).

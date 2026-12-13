@@ -53,6 +53,21 @@ cargo test --locked
 [仕様](docs/specifications.ja.md)に、ライブラリと対応コンテンツ、ホストへの組み込み方を記載しています。
 CI は文書だけの変更では Rust のジョブを省きます。[CI の予算](docs/budgets.md)では、PR の CI 実行時間の中央値を 300 秒以下とします。
 
+### EPUB コアの fuzzing
+
+Stable Rust のテストでは、二つの fuzz ターゲットに固定の変異列を渡します。
+同じターゲットを合成した種と AddressSanitizer で動かすには、版を固定したツールをインストールして実行回数を指定します。
+
+~~~sh
+rustup toolchain install "$(cat fuzz/nightly.txt)" --profile minimal --component rust-src
+cargo +stable install --locked --version 0.13.2 cargo-fuzz
+sh fuzz/run.sh open_epub -runs=32
+sh fuzz/run.sh render_epub_chapter -runs=32
+~~~
+
+GitHub Actions では毎日 03:17 JST に夜間 fuzzing を実行します。
+結果には実行回数と失敗の種類を記録します。ローカルで失敗したときは、保存したログと成果物の場所も表示します。
+
 ## ライセンス
 
 Megillah は [MIT ライセンス](LICENSE)で提供されます。
