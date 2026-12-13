@@ -1,9 +1,9 @@
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
-use megillah::{ContentsEntry, Limits, Position, Reader, RenderSettings, Resume, Target};
+use megillah::{BookId, ContentsEntry, Limits, Position, Reader, RenderSettings, Resume, Target};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::borrow::Cow;
-use std::fs::{File, OpenOptions};
+use std::fs::File;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use tao::{
@@ -13,11 +13,25 @@ use tao::{
 };
 use wry::{NewWindowResponse, WebView, WebViewBuilder};
 
+mod shelf;
+use shelf::{Shelf, ShelfView, diagnostic, library};
+
 #[derive(Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case")]
 enum Action {
     Ready,
     Open,
+    ShowLibrary,
+    AddToLibrary,
+    SearchLibrary {
+        query: String,
+    },
+    OpenLibraryBook {
+        id: String,
+    },
+    RemoveLibraryBook {
+        id: String,
+    },
     Follow {
         href: String,
     },
@@ -33,6 +47,7 @@ enum Action {
         font_size: u16,
     },
     Position {
+        display_id: u64,
         element_id: Option<String>,
         utf8_offset: usize,
     },
@@ -46,9 +61,10 @@ struct TocRow {
 }
 
 #[derive(Serialize)]
-struct View {
+struct View<'a> {
     document: Option<String>,
     current: Option<Position>,
+    display_id: u64,
     contents: Vec<TocRow>,
     vertical: bool,
     font_size: u16,
@@ -56,17 +72,39 @@ struct View {
     can_previous: bool,
     can_next: bool,
     message: String,
+    shelf: Option<ShelfView<'a>>,
 }
 
-#[derive(Default)]
+enum ReadingSource {
+    File(Option<PathBuf>),
+    Shelf(BookId),
+}
+
+struct Reading {
+    reader: Reader,
+    title: String,
+    source: ReadingSource,
+}
+
 struct App {
-    reader: Option<Reader>,
-    position_file: Option<PathBuf>,
-    title: Option<String>,
+    data_dir: Option<PathBuf>,
+    reading: Option<Reading>,
+    shelf: Shelf,
     message: String,
+    display_id: u64,
 }
 
 impl App {
+    fn new(data_dir: Option<PathBuf>) -> Self {
+        Self {
+            data_dir,
+            reading: None,
+            shelf: Shelf::default(),
+            message: String::new(),
+            display_id: 0,
+        }
+    }
+
     fn open(&mut self, path: &Path) -> Result<(), Box<dyn std::error::Error>> {
         let path = path.canonicalize()?;
         let input = File::open(&path)?;
@@ -83,72 +121,167 @@ impl App {
         let mut reader = Reader::new(megillah::open(&bytes, limits)?);
         reader.document()?;
 
-        let position_file = dirs::data_local_dir().map(|directory| {
-            let key = Sha256::digest(path.as_os_str().as_encoded_bytes());
-            directory.join("megillah").join(format!("{key:x}.json"))
-        });
-        if let Some(saved) = position_file
-            .as_deref()
-            .and_then(|file| std::fs::read(file).ok())
-            .and_then(|data| serde_json::from_slice(&data).ok())
+        let position_file = legacy_position_file(self.data_dir.as_deref(), &path);
+        if let Some(saved) = position_file.as_deref().and_then(read_position)
+            && reader.restore(&saved) == Resume::DifferentEdition
         {
-            if reader.restore(&saved) == Resume::DifferentEdition {
-                self.message =
-                    "The book changed. The saved position belongs to an earlier edition.".into();
-            }
+            self.message = format!(
+                "warning: {} — the saved position belongs to an earlier edition. Continue from the beginning or reopen the earlier EPUB.",
+                path.display()
+            );
         }
-        self.reader = Some(reader);
-        self.position_file = position_file;
-        self.title = path
-            .file_name()
-            .map(|name| name.to_string_lossy().into_owned());
+        self.reading = Some(Reading {
+            reader,
+            title: path.file_name().map_or_else(
+                || path.display().to_string(),
+                |name| name.to_string_lossy().into_owned(),
+            ),
+            source: ReadingSource::File(position_file),
+        });
         Ok(())
     }
 
-    fn save(&self) -> io::Result<()> {
-        let (Some(reader), Some(path)) = (&self.reader, &self.position_file) else {
+    fn save(&self) -> Result<(), String> {
+        let Some(reading) = &self.reading else {
             return Ok(());
         };
-        let Some(directory) = path.parent() else {
-            return Ok(());
-        };
-        std::fs::create_dir_all(directory)?;
-        let pending = path.with_extension(format!("{}.tmp", std::process::id()));
-        let mut file = OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&pending)?;
-        let transaction = (|| {
-            serde_json::to_writer(&mut file, reader.position())?;
-            file.flush()?;
-            file.sync_all()?;
-            std::fs::rename(&pending, path)
-        })();
-        if transaction.is_err() {
-            let _ = std::fs::remove_file(&pending);
+        let position = reading.reader.position();
+        match &reading.source {
+            ReadingSource::Shelf(id) => library(self.data_dir.as_deref())?
+                .save_position(id, position)
+                .map_err(diagnostic),
+            ReadingSource::File(Some(path)) => save_position_file(path, position).map_err(|error| {
+                format!(
+                    "error: {} — could not save the reading position ({error}). Check free disk space and application data directory permissions.",
+                    path.display()
+                )
+            }),
+            ReadingSource::File(None) => Ok(()),
         }
-        transaction
+    }
+
+    fn import_library(&mut self, paths: &[PathBuf]) {
+        self.shelf.import(self.data_dir.as_deref(), paths);
+    }
+
+    fn shelf_view(&self) -> Option<ShelfView<'_>> {
+        self.reading.is_none().then(|| self.shelf.view())
+    }
+
+    fn open_library_book(&mut self, id: &BookId) {
+        let Some(entry) = self.shelf.entry(id) else {
+            return;
+        };
+        match Shelf::open_book(self.data_dir.as_deref(), id) {
+            Ok(opened) => {
+                if let Some(warning) = opened.diagnostic {
+                    self.message = diagnostic(warning);
+                }
+                self.reading = Some(Reading {
+                    reader: opened.reader,
+                    title: entry.title.clone(),
+                    source: ReadingSource::Shelf(id.clone()),
+                });
+            }
+            Err(error) => {
+                self.message = error;
+                self.shelf.refresh(self.data_dir.as_deref());
+            }
+        }
+    }
+
+    fn remove_library_book(&mut self, id: &BookId) {
+        let Some(entry) = self.shelf.entry(id) else {
+            return;
+        };
+        let remove = "Remove";
+        let choice = rfd::MessageDialog::new()
+            .set_title("Remove from Library?")
+            .set_description(format!(
+                "Remove “{}” ({}) and its reading position from this library? The original EPUB will be kept.",
+                entry.title, entry.original_file_name
+            ))
+            .set_level(rfd::MessageLevel::Warning)
+            .set_buttons(rfd::MessageButtons::OkCancelCustom(
+                "Cancel".into(),
+                remove.into(),
+            ))
+            .show();
+        if choice == rfd::MessageDialogResult::Custom(remove.into())
+            && let Err(error) = self.shelf.remove(self.data_dir.as_deref(), id)
+        {
+            self.message = error;
+        }
     }
 
     fn update(&mut self, action: Action) -> bool {
         if matches!(action, Action::Ready) {
-            return true;
-        }
-        self.message.clear();
-        if matches!(action, Action::Open) {
-            if let Some(file) = rfd::FileDialog::new()
-                .add_filter("EPUB", &["epub"])
-                .pick_file()
-            {
-                if let Err(error) = self.open(&file) {
-                    self.message = error.to_string();
-                }
+            if self.reading.is_none() {
+                self.shelf.refresh(self.data_dir.as_deref());
             }
             return true;
         }
-        let Some(reader) = &mut self.reader else {
+        if !matches!(action, Action::Position { .. }) {
+            self.message.clear();
+        }
+        match action {
+            Action::Ready => unreachable!(),
+            Action::Open => {
+                let Some(file) = rfd::FileDialog::new()
+                    .set_title("Open EPUB")
+                    .add_filter("EPUB", &["epub"])
+                    .pick_file()
+                else {
+                    return false;
+                };
+                if let Err(error) = self.open(&file) {
+                    self.message = open_error(&file, error.as_ref());
+                }
+                true
+            }
+            Action::ShowLibrary => {
+                self.reading = None;
+                self.shelf.refresh(self.data_dir.as_deref());
+                true
+            }
+            Action::AddToLibrary if self.reading.is_none() => {
+                let Some(files) = rfd::FileDialog::new()
+                    .set_title("Add to Library")
+                    .add_filter("EPUB", &["epub"])
+                    .pick_files()
+                else {
+                    return false;
+                };
+                self.import_library(&files);
+                true
+            }
+            Action::SearchLibrary { query } if self.reading.is_none() => {
+                self.shelf.query = query;
+                true
+            }
+            Action::OpenLibraryBook { id } if self.reading.is_none() => {
+                let Ok(id) = id.parse() else {
+                    return false;
+                };
+                self.open_library_book(&id);
+                true
+            }
+            Action::RemoveLibraryBook { id } if self.reading.is_none() => {
+                let Ok(id) = id.parse() else {
+                    return false;
+                };
+                self.remove_library_book(&id);
+                true
+            }
+            action => self.update_reading(action),
+        }
+    }
+
+    fn update_reading(&mut self, action: Action) -> bool {
+        let Some(reading) = &mut self.reading else {
             return false;
         };
+        let reader = &mut reading.reader;
         let result = match action {
             Action::Follow { href } => reader.follow(&href),
             Action::Contents { index } => {
@@ -161,7 +294,6 @@ impl App {
             }
             Action::Step { direction: -1 } => reader.step(-1),
             Action::Step { direction: 1 } => reader.step(1),
-            Action::Step { .. } => return false,
             Action::Back => {
                 if !reader.back() {
                     return false;
@@ -179,31 +311,36 @@ impl App {
                 return true;
             }
             Action::Position {
+                display_id,
                 element_id,
                 utf8_offset,
             } => {
-                if reader.record_position(element_id.as_deref(), utf8_offset) {
-                    if let Err(error) = self.save() {
-                        eprintln!("Could not save the reading position: {error}");
-                    }
+                if display_id == self.display_id
+                    && reader.record_position(element_id.as_deref(), utf8_offset)
+                    && let Err(error) = self.save()
+                {
+                    self.message = error;
+                    return true;
                 }
                 return false;
             }
-            Action::Ready | Action::Open => unreachable!(),
+            _ => return false,
         };
         if let Err(error) = result {
             self.message = error.to_string();
         } else if let Err(error) = self.save() {
-            self.message = format!("Could not save the reading position: {error}");
+            self.message = error;
         }
         true
     }
 
-    fn show(&self, webview: &WebView) -> Result<(), Box<dyn std::error::Error>> {
+    fn show(&mut self, webview: &WebView) -> Result<(), Box<dyn std::error::Error>> {
+        self.display_id += 1;
         let defaults = RenderSettings::default();
         let mut view = View {
             document: None,
             current: None,
+            display_id: self.display_id,
             contents: Vec::new(),
             vertical: defaults.vertical,
             font_size: defaults.font_size,
@@ -211,8 +348,10 @@ impl App {
             can_previous: false,
             can_next: false,
             message: self.message.clone(),
+            shelf: self.shelf_view(),
         };
-        if let Some(reader) = &self.reader {
+        if let Some(reading) = &self.reading {
+            let reader = &reading.reader;
             let position = reader.position();
             match reader.document() {
                 Ok(document) => view.document = Some(document),
@@ -238,6 +377,35 @@ impl App {
         ))?;
         Ok(())
     }
+}
+
+fn legacy_position_file(data_dir: Option<&Path>, canonical_path: &Path) -> Option<PathBuf> {
+    let key = Sha256::digest(canonical_path.as_os_str().as_encoded_bytes());
+    data_dir.map(|directory| directory.join(format!("{key:x}.json")))
+}
+
+fn read_position(path: &Path) -> Option<Position> {
+    serde_json::from_slice(&std::fs::read(path).ok()?).ok()
+}
+
+fn save_position_file(path: &Path, position: &Position) -> io::Result<()> {
+    let Some(directory) = path.parent() else {
+        return Ok(());
+    };
+    std::fs::create_dir_all(directory)?;
+    let mut pending = tempfile::NamedTempFile::new_in(directory)?;
+    serde_json::to_writer(&mut pending, position)?;
+    pending.flush()?;
+    pending.as_file().sync_all()?;
+    pending.persist(path).map_err(|error| error.error)?;
+    Ok(())
+}
+
+fn open_error(path: &Path, error: &dyn std::error::Error) -> String {
+    format!(
+        "error: {} — {error}. Check that the file is a readable EPUB and try opening it again.",
+        path.display()
+    )
 }
 
 fn toc(entries: &[ContentsEntry], depth: usize, rows: &mut Vec<TocRow>, targets: &mut Vec<Target>) {
@@ -300,10 +468,10 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         })
         .with_new_window_req_handler(|_, _| NewWindowResponse::Deny)
         .build(&window)?;
-    let mut app = App::default();
+    let mut app = App::new(dirs::data_local_dir().map(|directory| directory.join("megillah")));
     if let Some(path) = std::env::args_os().nth(1) {
         if let Err(error) = app.open(Path::new(&path)) {
-            app.message = error.to_string();
+            app.message = open_error(Path::new(&path), error.as_ref());
         }
     }
 
@@ -314,8 +482,10 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
                 if !app.update(action) {
                     return;
                 }
-                if let Some(title) = &app.title {
-                    window.set_title(&format!("{title} — Megillah"));
+                if let Some(reading) = &app.reading {
+                    window.set_title(&format!("{} — Megillah", reading.title));
+                } else {
+                    window.set_title("Library — Megillah");
                 }
                 if let Err(error) = app.show(&webview) {
                     eprintln!("Could not display the chapter: {error}");
@@ -331,3 +501,6 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
 }
+
+#[cfg(test)]
+mod tests;

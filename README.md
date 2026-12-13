@@ -9,12 +9,14 @@ The standalone reader is available on macOS.
 ## Read a book
 
 From a checkout, run the following command with stable Rust.
-Use **Open EPUB…** to select a book, or pass a file path after `--`.
+With no file path, Megillah opens the bookshelf.
 
 ~~~sh
 cargo run --locked --features desktop
 cargo run --locked --features desktop -- path/to/book.epub
 ~~~
+
+Use **Add to Library…** to keep local copies of one or more EPUBs in the bookshelf. Search by title or creator, and select a book to resume reading. **Open EPUB…** and a file path after `--` open a book directly.
 
 Use **Contents** or a link in the chapter to move within the book. **Back** returns to the previous reading position. **Text size** and **Vertical text** change the view of the current chapter.
 

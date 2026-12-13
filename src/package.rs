@@ -4,10 +4,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use roxmltree::{Document, Node, ParsingOptions};
 
 use crate::archive::resolve_uri;
-use crate::{ContentsEntry, Error, ErrorKind};
+use crate::{BookMetadata, ContentsEntry, Error, ErrorKind};
 
 pub(crate) const OCF: &str = "urn:oasis:names:tc:opendocument:xmlns:container";
 pub(crate) const OPF: &str = "http://www.idpf.org/2007/opf";
+const DUBLIN_CORE: &str = "http://purl.org/dc/elements/1.1/";
 const EPUB: &str = "http://www.idpf.org/2007/ops";
 const HTML: &str = "http://www.w3.org/1999/xhtml";
 const XML: &str = "http://www.w3.org/XML/1998/namespace";
@@ -20,6 +21,7 @@ const MAX_TOC_DEPTH: usize = 128;
 
 #[derive(Debug)]
 pub(crate) struct Package {
+    pub(crate) metadata: BookMetadata,
     pub(crate) manifest: BTreeMap<String, String>,
     pub(crate) spine: Vec<String>,
     pub(crate) contents: Vec<ContentsEntry>,
@@ -99,11 +101,35 @@ pub(crate) fn parse_package(items: &BTreeMap<String, Vec<u8>>) -> Result<Package
         })
         .collect();
     Ok(Package {
+        metadata: display_metadata(metadata),
         manifest: manifest.media_by_path,
         spine,
         contents,
         fallbacks,
     })
+}
+
+fn display_metadata(metadata: Node<'_, '_>) -> BookMetadata {
+    let text = |element: Node<'_, '_>| {
+        let value: String = element
+            .descendants()
+            .filter(Node::is_text)
+            .filter_map(|node| node.text())
+            .collect();
+        let trimmed = value.trim();
+        (!trimmed.is_empty()).then(|| trimmed.to_owned())
+    };
+    BookMetadata {
+        title: metadata
+            .children()
+            .find(|node| is(*node, DUBLIN_CORE, "title"))
+            .and_then(text),
+        creators: metadata
+            .children()
+            .filter(|node| is(*node, DUBLIN_CORE, "creator"))
+            .filter_map(text)
+            .collect(),
+    }
 }
 
 fn xml_item<'a>(items: &'a BTreeMap<String, Vec<u8>>, path: &str) -> Result<Cow<'a, str>, Error> {

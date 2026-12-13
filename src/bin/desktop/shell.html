@@ -16,25 +16,62 @@
   iframe { min-width: 0; width: 0; height: 100%; flex: 1; border: 0; }
   #viewport { position: relative; flex: 1; }
   #chapter { display: block; position: absolute; inset: 0; width: 100%; }
-  #welcome, #message { margin: 12px; }
+  #message { margin: 12px; overflow-wrap: anywhere; }
+  #reader-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #shelf { flex: 1; min-width: 0; padding: 18px 20px; overflow: auto; }
+  #shelf h1 { margin: 0; font-size: 21px; }
+  .shelf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+  .shelf-actions input { width: 225px; max-width: 100%; }
+  .shelf-table { width: 100%; border-collapse: collapse; }
+  .shelf-table th, .shelf-table td { text-align: start; padding: 7px 8px; border-bottom: 1px solid GrayText; }
+  .shelf-table tbody th { font-weight: normal; }
+  .shelf-table time { white-space: nowrap; }
+  .shelf-title { text-align: start; max-width: 100%; overflow-wrap: anywhere; }
+  .shelf-activity { overflow-wrap: anywhere; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <header>
   <button type="button" id="open">Open EPUB…</button>
+  <button type="button" id="library" hidden>Library</button>
+  <div id="reader-controls" hidden>
   <button type="button" id="contents" disabled aria-controls="toc" aria-expanded="true">Contents</button>
   <button type="button" id="back" disabled>Back</button>
   <button type="button" id="previous" disabled>Previous chapter</button>
   <button type="button" id="next" disabled>Next chapter</button>
   <label>Text size <input type="number" id="font-size" min="10" max="48" value="18" disabled></label>
   <label><input type="checkbox" id="vertical" disabled> Vertical text</label>
+  </div>
 </header>
 <p id="message" role="status" hidden></p>
 <main>
+  <section id="shelf" aria-labelledby="shelf-heading" hidden>
+    <h1 id="shelf-heading">Library</h1>
+    <div class="shelf-actions">
+      <button type="button" id="add">Add to Library…</button>
+      <label>Search <input type="search" id="library-search" placeholder="Title or creator"></label>
+    </div>
+    <div class="shelf-activity" aria-live="polite">
+      <ul id="library-diagnostics" hidden></ul>
+      <ul id="library-activity" hidden></ul>
+    </div>
+    <p id="library-empty" hidden></p>
+    <table class="shelf-table" id="library-table" aria-label="Books" hidden>
+      <thead>
+        <tr>
+          <th scope="col">Title</th>
+          <th scope="col">Creators</th>
+          <th scope="col">Added</th>
+          <th scope="col">Last opened</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="library-rows"></tbody>
+    </table>
+  </section>
   <nav id="toc" aria-label="Contents" hidden></nav>
-  <div id="viewport">
-    <p id="welcome">Open an EPUB to read it in this window.</p>
+  <div id="viewport" hidden>
     <iframe id="chapter" title="Current chapter" sandbox="allow-same-origin" hidden></iframe>
   </div>
 </main>
@@ -46,9 +83,12 @@
   const fontSize = byId('font-size');
   const vertical = byId('vertical');
   const encoder = new TextEncoder();
+  const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeStyle: 'short'});
   let activeDocument = null;
   let showContents = true;
   let current = null;
+  let displayId = null;
+  let shelfActivity = null;
 
   function send(action, fields = {}) {
     window.ipc.postMessage(JSON.stringify({action, ...fields}));
@@ -60,6 +100,11 @@
   }
 
   byId('open').onclick = () => send('open');
+  byId('library').onclick = () => send('show_library');
+  byId('add').onclick = () => send('add_to_library');
+  byId('library-search').oninput = event => {
+    send('search_library', {query: event.target.value});
+  };
   byId('back').onclick = () => send('back');
   byId('previous').onclick = () => send('step', {direction: -1});
   byId('next').onclick = () => send('step', {direction: 1});
@@ -113,7 +158,11 @@
     const prefix = doc.createRange();
     prefix.selectNodeContents(anchor);
     prefix.setEnd(text, caret.startOffset);
-    send('position', {element_id: anchor.id || null, utf8_offset: encoder.encode(prefix.toString()).length});
+    send('position', {
+      display_id: displayId,
+      element_id: anchor.id || null,
+      utf8_offset: encoder.encode(prefix.toString()).length
+    });
   }
 
   chapter.onload = () => {
@@ -136,9 +185,75 @@
     });
   };
 
+  function timeCell(value) {
+    const cell = document.createElement('td');
+    const date = new Date(value);
+    if (value === null || !Number.isFinite(date.getTime())) {
+      cell.textContent = '—';
+    } else {
+      const time = document.createElement('time');
+      time.dateTime = date.toISOString();
+      time.textContent = dateFormat.format(date);
+      cell.append(time);
+    }
+    return cell;
+  }
+
+  function shelfRow(entry) {
+    const row = document.createElement('tr');
+    const title = document.createElement('th');
+    title.scope = 'row';
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'shelf-title';
+    open.textContent = entry.title;
+    open.onclick = () => send('open_library_book', {id: entry.id});
+    title.append(open);
+    const creators = document.createElement('td');
+    creators.textContent = entry.creators.join(', ') || '—';
+    const actions = document.createElement('td');
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Remove…';
+    remove.setAttribute('aria-label', 'Remove ' + entry.title + ' from Library');
+    remove.onclick = () => send('remove_library_book', {id: entry.id});
+    actions.append(remove);
+    row.append(title, creators, timeCell(entry.imported_at), timeCell(entry.last_opened_at), actions);
+    return row;
+  }
+
+  function fillList(id, messages) {
+    const list = byId(id);
+    list.hidden = messages.length === 0;
+    list.replaceChildren(...messages.map(message => {
+      const item = document.createElement('li');
+      item.textContent = message;
+      return item;
+    }));
+  }
+
+  function displayShelf(shelf) {
+    byId('shelf').hidden = shelf === null;
+    byId('library').hidden = shelf !== null;
+    if (shelf === null) return;
+    const empty = byId('library-empty');
+    empty.hidden = shelf.entries.length !== 0;
+    empty.textContent = shelf.empty ? 'No books in the library.' : 'No matching books.';
+    byId('library-table').hidden = shelf.entries.length === 0;
+    byId('library-rows').replaceChildren(...shelf.entries.map(shelfRow));
+    const activity = JSON.stringify([shelf.diagnostics, shelf.activity]);
+    if (shelfActivity !== activity) {
+      shelfActivity = activity;
+      fillList('library-diagnostics', shelf.diagnostics);
+      fillList('library-activity', shelf.activity.map(item => item.label + ' — ' + item.message));
+    }
+  }
+
   window.displayMegillah = view => {
+    displayShelf(view.shelf);
     const loaded = view.document !== null;
-    byId('welcome').hidden = loaded;
+    byId('viewport').hidden = view.shelf !== null;
+    byId('reader-controls').hidden = view.shelf !== null;
     chapter.hidden = !loaded;
     contents.disabled = !loaded;
     setContents(loaded && showContents);
@@ -161,10 +276,13 @@
       }
       return element;
     }));
+    current = view.current;
+    activeDocument = null;
+    displayId = view.display_id;
     if (loaded) {
-      current = view.current;
-      activeDocument = null;
       chapter.srcdoc = view.document;
+    } else {
+      chapter.removeAttribute('srcdoc');
     }
   };
 
