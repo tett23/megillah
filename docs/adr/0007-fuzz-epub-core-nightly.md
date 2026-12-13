@@ -1,6 +1,6 @@
 # ADR 0007: EPUB コアの fuzzing を夜間に実行する
 
-Status: proposed
+Status: accepted-pending
 
 ## 文脈
 
