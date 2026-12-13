@@ -118,3 +118,43 @@ fn adr0010_i2_desktop_batch_reports_every_file_and_filters_titles_or_creators() 
     assert_eq!(shelf.entries.len(), 1);
     assert_eq!(shelf.entries[0].title, "<A>");
 }
+
+#[test]
+fn adr0010_i3_desktop_removal_requires_confirmation_for_current_request() {
+    let directory = tempfile::tempdir().unwrap();
+    let input = directory.path().join("original.epub");
+    write_epub(&input, "First");
+    let mut app = App::new(Some(directory.path().join("data")));
+    app.import_library(std::slice::from_ref(&input));
+    let id = app.shelf_view().unwrap().entries[0].id.clone();
+
+    assert!(!app.update(Action::FinishLibraryRemoval {
+        request_id: 1,
+        confirmed: true,
+    }));
+    assert!(app.update(Action::RequestLibraryRemoval { id: id.clone() }));
+    let first_request = app.removal_view().unwrap().request_id;
+    assert_eq!(app.shelf_view().unwrap().entries.len(), 1);
+    assert!(app.update(Action::FinishLibraryRemoval {
+        request_id: first_request,
+        confirmed: false,
+    }));
+    assert!(app.removal_view().is_none());
+    assert_eq!(app.shelf_view().unwrap().entries.len(), 1);
+
+    assert!(app.update(Action::RequestLibraryRemoval { id }));
+    let second_request = app.removal_view().unwrap().request_id;
+    assert_ne!(first_request, second_request);
+    assert!(!app.update(Action::FinishLibraryRemoval {
+        request_id: first_request,
+        confirmed: true,
+    }));
+    assert_eq!(app.shelf_view().unwrap().entries.len(), 1);
+    assert!(app.update(Action::FinishLibraryRemoval {
+        request_id: second_request,
+        confirmed: true,
+    }));
+    assert!(app.removal_view().is_none());
+    assert!(app.shelf_view().unwrap().entries.is_empty());
+    assert!(input.is_file());
+}
