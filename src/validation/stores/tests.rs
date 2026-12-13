@@ -78,3 +78,61 @@ fn adr0009_i5_store_locations_use_the_original_xml() {
         .unwrap();
     assert_eq!(location.column, Some(start.chars().count() as u64 + 1));
 }
+
+#[test]
+fn adr0009_i3_store_rules_continue_after_manifest_failure() {
+    let items = publication::Items::from([
+        (
+            "META-INF/container.xml".to_owned(),
+            br#"<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0">
+            <rootfiles><rootfile full-path="EPUB/book.opf" media-type="application/oebps-package+xml"/></rootfiles>
+            </container>"#
+                .to_vec(),
+        ),
+        (
+            "EPUB/book.opf".to_owned(),
+            br#"<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><manifest></package>"#
+                .to_vec(),
+        ),
+    ]);
+    let epubcheck = ValidationReport {
+        schema_version: 2,
+        checker_version: "5.3.0".to_owned(),
+        counts: crate::ValidationCounts {
+            error: 1,
+            ..Default::default()
+        },
+        diagnostics: vec![crate::Diagnostic {
+            code: None,
+            source_code: "RSC-016".to_owned(),
+            source_severity: "FATAL".to_owned(),
+            source_message: "could not parse the package document".to_owned(),
+            severity: DiagnosticSeverity::Error,
+            message: "the package document has malformed XML".to_owned(),
+            remedy: Some("Correct the XML structure"),
+            locations: vec![file_location("EPUB/book.opf")],
+            additional_locations: 0,
+        }],
+    };
+    let packages = inspect_packages(items, &epubcheck).unwrap();
+    let check = |store| {
+        inspect_store(
+            store,
+            &packages,
+            KOBO_MAX_BYTES + 1,
+            Path::new("book.epub"),
+            &epubcheck,
+        )
+        .unwrap()
+    };
+    let apple = check(Store::AppleBooks);
+    assert_eq!(apple.automatic_status, AutomaticStatus::NotRun);
+    assert_eq!(apple.unchecked_rules[0].rule, APPLE_PIXELS);
+    assert!(apple.unchecked_rules[0].reason.contains("RSC-016"));
+    assert!(apple.diagnostics.is_empty());
+
+    let kobo = check(Store::Kobo);
+    assert_eq!(kobo.automatic_status, AutomaticStatus::Failed);
+    assert_eq!(kobo.checked_rules, [KOBO_SIZE]);
+    assert_eq!(kobo.diagnostics[0].code, KOBO_SIZE_CODE);
+}
