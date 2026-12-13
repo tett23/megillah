@@ -1,6 +1,6 @@
 # ADR 0012: 本棚の登録、一覧、読書再開を計測する
 
-Status: proposed
+Status: accepted-pending
 
 ## 文脈
 
