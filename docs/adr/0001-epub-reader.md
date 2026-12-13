@@ -1,6 +1,6 @@
 # ADR 0001: EPUB 3.3 の閲覧コアを単体版と Aleph で共用する
 
-Status: accepted-pending
+Status: accepted
 
 ## 文脈
 

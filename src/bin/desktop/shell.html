@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-megillah-shell'; frame-src about:; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<title>Megillah</title>
+<style>
+  :root { color-scheme: light dark; font: 13px system-ui; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+  header { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid GrayText; }
+  main { display: flex; flex: 1; min-height: 0; }
+  nav { width: 220px; overflow: auto; border-right: 1px solid GrayText; padding: 10px; }
+  nav button, nav span { display: block; margin: 4px 0; text-align: start; max-width: 100%; }
+  iframe { min-width: 0; width: 0; height: 100%; flex: 1; border: 0; }
+  #viewport { position: relative; flex: 1; }
+  #chapter { display: block; position: absolute; inset: 0; width: 100%; }
+  #welcome, #message { margin: 12px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <button type="button" id="open">Open EPUB…</button>
+  <button type="button" id="contents" disabled aria-controls="toc" aria-expanded="true">Contents</button>
+  <button type="button" id="back" disabled>Back</button>
+  <button type="button" id="previous" disabled>Previous chapter</button>
+  <button type="button" id="next" disabled>Next chapter</button>
+  <label>Text size <input type="number" id="font-size" min="10" max="48" value="18" disabled></label>
+  <label><input type="checkbox" id="vertical" disabled> Vertical text</label>
+</header>
+<p id="message" role="status" hidden></p>
+<main>
+  <nav id="toc" aria-label="Contents" hidden></nav>
+  <div id="viewport">
+    <p id="welcome">Open an EPUB to read it in this window.</p>
+    <iframe id="chapter" title="Current chapter" sandbox="allow-same-origin" hidden></iframe>
+  </div>
+</main>
+<script nonce="megillah-shell">
+  const byId = id => document.getElementById(id);
+  const chapter = byId('chapter');
+  const toc = byId('toc');
+  const contents = byId('contents');
+  const fontSize = byId('font-size');
+  const vertical = byId('vertical');
+  const encoder = new TextEncoder();
+  let activeDocument = null;
+  let showContents = true;
+  let current = null;
+
+  function send(action, fields = {}) {
+    window.ipc.postMessage(JSON.stringify({action, ...fields}));
+  }
+
+  function setContents(visible) {
+    toc.hidden = !visible;
+    contents.setAttribute('aria-expanded', String(visible));
+  }
+
+  byId('open').onclick = () => send('open');
+  byId('back').onclick = () => send('back');
+  byId('previous').onclick = () => send('step', {direction: -1});
+  byId('next').onclick = () => send('step', {direction: 1});
+  contents.onclick = () => {
+    showContents = !showContents;
+    setContents(showContents);
+  };
+  function settings() {
+    if (fontSize.validity.valid) {
+      send('settings', {vertical: vertical.checked, font_size: Number(fontSize.value)});
+    }
+  }
+  fontSize.onchange = settings;
+  vertical.onchange = settings;
+
+  function resume(doc, position) {
+    const anchor = position.element_id === null
+      ? doc.querySelector('main')
+      : doc.getElementById(position.element_id);
+    if (!anchor) return;
+    anchor.scrollIntoView({block: 'start', inline: 'nearest'});
+    let remaining = position.utf8_offset;
+    if (!remaining) return;
+    const walker = doc.createTreeWalker(anchor, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      let index = 0;
+      for (const char of node.data) {
+        const width = encoder.encode(char).length;
+        if (remaining < width) {
+          const range = doc.createRange();
+          range.setStart(node, index);
+          range.setEnd(node, index + char.length);
+          const rectangle = range.getBoundingClientRect();
+          doc.defaultView.scrollBy(rectangle.left - 12, rectangle.top - 12);
+          return;
+        }
+        remaining -= width;
+        index += char.length;
+      }
+    }
+  }
+
+  function recordPosition(doc) {
+    if (activeDocument !== doc || !doc.caretRangeFromPoint) return;
+    const edge = vertical.checked ? doc.documentElement.clientWidth - 24 : 24;
+    const caret = doc.caretRangeFromPoint(edge, 24);
+    if (!caret || caret.startContainer.nodeType !== Node.TEXT_NODE) return;
+    const text = caret.startContainer;
+    const anchor = text.parentElement.closest('[id]') || doc.querySelector('main');
+    if (!anchor || !anchor.contains(text)) return;
+    const prefix = doc.createRange();
+    prefix.selectNodeContents(anchor);
+    prefix.setEnd(text, caret.startOffset);
+    send('position', {element_id: anchor.id || null, utf8_offset: encoder.encode(prefix.toString()).length});
+  }
+
+  chapter.onload = () => {
+    const doc = chapter.contentDocument;
+    if (!doc || !current || !doc.querySelector('.megillah-chapter')) return;
+    activeDocument = doc;
+    doc.addEventListener('click', event => {
+      const clicked = event.target.nodeType === Node.TEXT_NODE ? event.target.parentElement : event.target;
+      const link = clicked?.closest?.('a[data-megillah-href]');
+      if (link) {
+        event.preventDefault();
+        send('follow', {href: link.dataset.megillahHref});
+      }
+    });
+    resume(doc, current);
+    let pending;
+    doc.addEventListener('scroll', () => {
+      clearTimeout(pending);
+      pending = setTimeout(() => recordPosition(doc), 150);
+    });
+  };
+
+  window.displayMegillah = view => {
+    const loaded = view.document !== null;
+    byId('welcome').hidden = loaded;
+    chapter.hidden = !loaded;
+    contents.disabled = !loaded;
+    setContents(loaded && showContents);
+    byId('back').disabled = !view.can_back;
+    byId('previous').disabled = !view.can_previous;
+    byId('next').disabled = !view.can_next;
+    fontSize.disabled = !loaded;
+    fontSize.value = view.font_size;
+    vertical.disabled = !loaded;
+    vertical.checked = view.vertical;
+    byId('message').hidden = !view.message;
+    byId('message').textContent = view.message;
+    toc.replaceChildren(...view.contents.map(row => {
+      const element = document.createElement(row.index === null ? 'span' : 'button');
+      element.textContent = row.label;
+      element.style.marginInlineStart = (8 * Math.min(8, row.depth)) + 'px';
+      if (row.index !== null) {
+        element.type = 'button';
+        element.onclick = () => send('contents', {index: row.index});
+      }
+      return element;
+    }));
+    if (loaded) {
+      current = view.current;
+      activeDocument = null;
+      chapter.srcdoc = view.document;
+    }
+  };
+
+  send('ready');
+</script>
+</body>
+</html>

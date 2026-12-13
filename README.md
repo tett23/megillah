@@ -2,16 +2,33 @@
 
 [日本語（機械翻訳）](README.ja.md)
 
-Megillah is a planned reflowable EPUB reader for the Golem suite.
-The standalone reader and Aleph integration will share a [Rust reading core](docs/adr/0001-epub-reader.md).
-This repository currently contains the design only.
+Megillah is an offline reader for reflowable EPUB books in the Golem suite.
+The Rust library provides book loading, navigation, and a shared chapter renderer for host applications.
+The standalone reader is available on macOS.
+
+## Read a book
+
+From a checkout, run the following command with stable Rust.
+Use **Open EPUB…** to select a book, or pass a file path after `--`.
+
+~~~sh
+cargo run --locked --features desktop
+cargo run --locked --features desktop -- path/to/book.epub
+~~~
+
+Use **Contents** or a link in the chapter to move within the book. **Back** returns to the previous reading position. **Text size** and **Vertical text** change the view of the current chapter.
 
 ## Development
 
-Install [adr-guard](https://github.com/tett23/adr-guard) and run `git config core.hooksPath .githooks` after cloning.
+Install [adr-guard](https://github.com/tett23/adr-guard) and run the commands below after cloning.
 
-CI checks documentation on pushes and pull requests to `main`. It skips the Rust job for documentation-only changes. When a Cargo manifest is present, the Rust job checks formatting, builds the project, and runs tests on stable Rust.
-The [CI budget](docs/budgets.md) sets a 300-second target for the median pull request CI duration.
+~~~sh
+git config core.hooksPath .githooks
+cargo test --locked
+~~~
+
+The [specification](docs/specifications.md) describes the library, supported content, and host integration.
+CI skips the Rust job for documentation-only changes. The [CI budget](docs/budgets.md) caps the median pull request CI duration at 300 seconds.
 
 ## License
 

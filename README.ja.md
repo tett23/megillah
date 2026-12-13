@@ -2,16 +2,33 @@
 
 この文書は[英語版 README](README.md) の機械翻訳です。英語版を正本とします。
 
-Megillah は、Golem スイート向けに開発を予定しているリフロー型 EPUB リーダーです。
-単体版と Aleph 連携で [Rust 製の閲覧コア](docs/adr/0001-epub-reader.md)を共用します。
-このリポジトリには現在、設計のみを収録しています。
+Megillah は、Golem スイート向けのオフラインで使えるリフロー型 EPUB リーダーです。
+Rust ライブラリには、ホストアプリケーションが共用できる書籍の読み込み、ナビゲーション、章のレンダラーが含まれます。
+単体版は macOS で利用できます。
+
+## 本を読む
+
+クローンしたリポジトリで、stable Rust を使って次のコマンドを実行します。
+**Open EPUB…** で本を選ぶか、引数の区切りの後にファイルパスを渡します。
+
+~~~sh
+cargo run --locked --features desktop
+cargo run --locked --features desktop -- path/to/book.epub
+~~~
+
+**Contents** または章内のリンクで本の中を移動します。**Back** で前の読書位置へ戻ります。**Text size** と **Vertical text** で現在の章の表示を変えます。
 
 ## 開発
 
-[adr-guard](https://github.com/tett23/adr-guard) をインストールし、クローン後に `git config core.hooksPath .githooks` を実行してください。
+[adr-guard](https://github.com/tett23/adr-guard) をインストールし、クローン後に次のコマンドを実行します。
 
-CI は `main` への push と `main` 向けの PR で文書を検査します。文書だけの変更では Rust のジョブを省きます。Cargo のマニフェストがある場合、Rust のジョブは stable Rust でフォーマットを検査し、ビルドとテストを実行します。
-[CI の予算](docs/budgets.md)では、PR の CI 実行時間の中央値を 300 秒以下とします。
+~~~sh
+git config core.hooksPath .githooks
+cargo test --locked
+~~~
+
+[仕様](docs/specifications.ja.md)に、ライブラリと対応コンテンツ、ホストへの組み込み方を記載しています。
+CI は文書だけの変更では Rust のジョブを省きます。[CI の予算](docs/budgets.md)では、PR の CI 実行時間の中央値を 300 秒以下とします。
 
 ## ライセンス
 
