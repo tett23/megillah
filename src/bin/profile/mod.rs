@@ -1,11 +1,8 @@
-use megillah::{Limits, ProfileTimings, profile_chapter};
-use serde::Serialize;
+use megillah::{ProfileOptions, ProfileReport, ProfileSample, profile_epub_file};
 use std::ffi::OsString;
-use std::fs::{self, File};
-use std::io::{self, Read, Write};
-use std::path::{Path, PathBuf};
+use std::io::{self, Write};
+use std::path::PathBuf;
 use std::process::ExitCode;
-use std::time::Instant;
 
 const HELP: &str = "Usage: megillah profile <EPUB> [OPTIONS]
 
@@ -82,23 +79,7 @@ fn next_number(args: &mut impl Iterator<Item = OsString>) -> Option<usize> {
     args.next()?.to_str()?.parse().ok()
 }
 
-#[derive(Serialize)]
-struct Report {
-    schema_version: u32,
-    sha256: String,
-    input_bytes: usize,
-    spine_index: usize,
-    samples: Vec<Sample>,
-}
-
-#[derive(Serialize)]
-struct Sample {
-    read_file: u128,
-    #[serde(flatten)]
-    core: ProfileTimings,
-}
-
-const STAGES: [(&str, fn(&Sample) -> u128); 6] = [
+const STAGES: [(&str, fn(&ProfileSample) -> u128); 6] = [
     ("read_file", |sample| sample.read_file),
     ("archive", |sample| sample.core.archive),
     ("package", |sample| sample.core.package),
@@ -119,10 +100,17 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    match profile(&options).and_then(|report| {
+    let profile_options = ProfileOptions {
+        runs: options.runs,
+        spine_index: options.spine_index,
+        ..ProfileOptions::default()
+    };
+    let result = (|| -> Result<(), Box<dyn std::error::Error>> {
+        let report = profile_epub_file(&options.input, &profile_options)?;
         write_report(&report, options.format, &mut io::stdout().lock())?;
         Ok(())
-    }) {
+    })();
+    match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!(
@@ -134,63 +122,7 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> ExitCode {
     }
 }
 
-fn profile(options: &Options) -> Result<Report, Box<dyn std::error::Error>> {
-    let limits = Limits::default();
-    let mut report = Report {
-        schema_version: 1,
-        sha256: String::new(),
-        input_bytes: 0,
-        spine_index: options.spine_index,
-        samples: Vec::with_capacity(options.runs),
-    };
-    for _ in 0..options.runs {
-        let start = Instant::now();
-        let bytes = read_epub(&options.input, limits.input_bytes)?;
-        let read_file = start.elapsed().as_nanos();
-        let result = profile_chapter(&bytes, limits, options.spine_index)?;
-        if report.samples.is_empty() {
-            report.sha256 = result.sha256;
-            report.input_bytes = bytes.len();
-        } else if report.sha256 != result.sha256 {
-            return Err("input EPUB changed between measured runs".into());
-        }
-        report.samples.push(Sample {
-            read_file,
-            core: result.timings,
-        });
-    }
-    Ok(report)
-}
-
-fn read_epub(path: &Path, limit: usize) -> io::Result<Vec<u8>> {
-    let metadata = fs::metadata(path)?;
-    if !metadata.is_file() {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidInput,
-            "input is not a regular file",
-        ));
-    }
-    if metadata.len() > limit as u64 {
-        return Err(input_limit_error());
-    }
-    let mut bytes = Vec::new();
-    File::open(path)?
-        .take(limit as u64 + 1)
-        .read_to_end(&mut bytes)?;
-    if bytes.len() > limit {
-        return Err(input_limit_error());
-    }
-    Ok(bytes)
-}
-
-fn input_limit_error() -> io::Error {
-    io::Error::new(
-        io::ErrorKind::InvalidData,
-        "input exceeds the EPUB size limit",
-    )
-}
-
-fn write_report(report: &Report, format: Format, writer: &mut impl Write) -> io::Result<()> {
+fn write_report(report: &ProfileReport, format: Format, writer: &mut impl Write) -> io::Result<()> {
     match format {
         Format::Human => {
             writeln!(

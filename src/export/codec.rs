@@ -1,5 +1,6 @@
-use super::{BASE64, Format};
+use super::ExportFormat;
 use base64::Engine;
+use base64::engine::general_purpose::STANDARD as BASE64;
 use flate2::{Compression, write::ZlibEncoder};
 use serde::Serialize;
 use std::io::{self, Write};
@@ -84,17 +85,12 @@ struct JsonTile {
 
 pub(super) fn write(
     out: &mut impl Write,
-    format: Format,
-    stream: bool,
+    format: ExportFormat,
     header: &Header<'_>,
     rgba: &[u8],
 ) -> io::Result<()> {
-    let size = header.width as usize * header.height as usize * BYTES_PER_PIXEL;
-    if size != rgba.len() {
-        return Err(io::Error::other("unexpected snapshot size"));
-    }
     match format {
-        Format::Png => png(
+        ExportFormat::Png => png(
             out,
             &Region {
                 x: 0,
@@ -105,8 +101,9 @@ pub(super) fn write(
             rgba,
             header.width,
         ),
-        Format::Json => json(out, header, rgba),
-        Format::Cbor => cbor(out, header, rgba, stream),
+        ExportFormat::Json => json(out, header, rgba),
+        ExportFormat::Cbor => cbor(out, header, rgba, false),
+        ExportFormat::CborSequence => cbor(out, header, rgba, true),
     }
 }
 

@@ -39,6 +39,8 @@ EPUBCheck と選択したすべてのストアの規則は、共有コアの上�
 
 `--format json` のレポートは `schema_version` に 1、入力の `sha256` と `input_bytes`、`spine_index`、試行順の `samples` を出力します。各試行の値は段階ごとの経過時間をナノ秒単位の整数で表します。全試行で入力のハッシュが一致したときにレポートを出し、終了コード 0 を返します。計測に失敗したときは 1、引数が不正なときは 2 を返します。
 
+Rust の `profile_epub_file` にファイルパスと `ProfileOptions` を渡すと、CLI と同じ段階と入力検査で計測し、同じ構造のレポートを返します。EPUB のバイト列をすでに持っている場合は `profile_chapter` を使います。[ADR 0011](adr/0011-reusable-rust-library-apis.md)
+
 ## 章の描画
 
 リーダーは、書籍内の CSS の一部、内部フォントと画像、ルビ、基本的な MathML を使ってリフローの XHTML をオフラインで描画します。
@@ -47,7 +49,7 @@ EPUBCheck と選択したすべてのストアの規則は、共有コアの上�
 
 ## 章の表示領域の書き出し
 
-`megillah export` は macOS の `desktop` 機能で、選択した EPUB の章から表示領域を一つキャプチャします。リーダーと共通の章文書を使い、スクリプトと外部通信も同じ制限を適用します。ライトモードと白背景を使い、画像とフォントを読み込んでからスナップショットを撮ります。[ADR 0003](adr/0003-export-epub-to-png-and-canvas.md)
+`megillah export` は macOS の `desktop` または `macos-capture` 機能で、選択した EPUB の章から表示領域を一つキャプチャします。リーダーと共通の章文書を使い、スクリプトと外部通信も同じ制限を適用します。ライトモードと白背景を使い、画像とフォントを読み込んでからスナップショットを撮ります。[ADR 0003](adr/0003-export-epub-to-png-and-canvas.md)
 
 `--spine` のインデックスは 0 始まりで、既定値は 0 です。`--anchor` を指定すると、指定の要素が書字方向に沿った表示領域の開始側にくるよう、可能な範囲でスクロールします。省略した場合は章の先頭を表示します。表示領域の既定値は 1200 × 900 CSS ピクセル、組み方向は横組み、文字サイズは 18 CSS ピクセルです。文字サイズは 10〜48 CSS ピクセルを指定できます。`--scale` は 1 または 2 で、既定値は 1 です。表示領域の寸法に倍率を掛けた出力寸法は、各辺 8192 ピクセル以下、総画素数 16777216 以下です。
 
@@ -57,6 +59,8 @@ PNG は sRGB の画像全体を格納します。JSON と CBOR は同じ画像�
 
 入力検査とキャプチャが成功すると出力を始めます。ファイル出力では、エンコードと書き込みの完了後にファイルを置き換えます。入力 EPUB と同じファイルを指すパスは出力先に指定できません。`--output -` は標準出力を使います。終了レコードがないか不正なストリームは未完了です。
 
+Rust のホストは書籍と `ViewportOptions` を `prepare_viewport` に渡して、章の表示用文書を取得します。`PreparedViewport::with_rgba8` は sRGB RGBA8 の画素を行順で受け取り、倍率を反映した幅 × 高さ × 4 バイトと一致することを確かめます。`CapturedViewport::write` は PNG、JSON、CBOR、CBOR Sequence のいずれかをホストの writer に出力します。macOS では `macos-capture` 機能を有効にして、メインスレッドで `capture_macos` を呼べます。キャプチャは非表示の WebView を使い、ホストのアクティベーション方針を保ちます。`desktop` 機能を有効にすると `macos-capture` も有効になります。[ADR 0011](adr/0011-reusable-rust-library-apis.md)
+
 ## ホストへの組み込み
 
 Book から Reader を作ると、単体版と共通の状態 API で移動と描画ができます。
@@ -64,6 +68,8 @@ Reader::document は、スクリプトを無効にした分離 iframe に表示�
 現在の Position から SHA-256 識別子、spine の 0 始まりの位置、省略可能な要素 ID、要素内の UTF-8 バイト位置を保存できます。ホストは保存した位置を Reader::restore に渡せます。本のハッシュが異なる場合は現在の位置に留まります。
 
 macOS アプリは同じライブラリで章を表示し、ユーザーのローカルアプリケーションデータに読書位置を保存します。Aleph アプリへの組み込みは [ADR 0001](adr/0001-epub-reader.md) で扱います。
+
+ホストが管理するディレクトリを `Library::open` に渡すと、単体版と同じ本棚と読書位置を扱えます。`import`、`list`、`open_book`、`save_position`、`remove` を使って本と読書位置を管理します。登録結果は入力パスごとに指定順で返ります。一覧には読み取れない個別項目の診断が含まれます。ファイル選択、ユーザー操作、プロセスの終了はホストが受け持ちます。[ADR 0011](adr/0011-reusable-rust-library-apis.md)
 
 ## macOS の本棚
 
