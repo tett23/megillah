@@ -9,11 +9,19 @@ The standalone reader is available on macOS.
 ## Read a book
 
 From a checkout, run the following command with stable Rust.
-With no file path, Megillah opens the bookshelf.
+With no file path, `megillah open` opens the bookshelf. Running `megillah` without arguments prints the CLI help and available subcommands.
 
 ~~~sh
-cargo run --locked --features desktop
-cargo run --locked --features desktop -- path/to/book.epub
+cargo run --locked --features desktop -- open
+cargo run --locked --features desktop -- open path/to/book.epub
+~~~
+
+For human-readable or structured JSON CLI help (for AI agents), run:
+
+~~~sh
+cargo run --locked -- help
+cargo run --locked -- help --ai
+cargo run --locked -- help validate --ai
 ~~~
 
 Drop EPUBs from Finder onto the bookshelf or the reading view to add them to the bookshelf and open the first available book. The bookshelf lists each result. In the reading view, open **Import results**.
