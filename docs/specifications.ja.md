@@ -9,6 +9,8 @@ EPUB のバイト列と Limits を megillah::open に渡すと、読み取り専
 呼び出し側は上限を下げられます。上限を超えると resource_limit と、該当する場合は項目のパスが返ります。
 コアはアーカイブをメモリ上で読み込みます。危険なアーカイブパスを拒み、暗号化された本や固定レイアウトの本を未対応と通知します。宣言や外部実体を含む XML DTD は未対応です。
 
+コアはリフロー型の EPUB 2.0.1（`version="2.0"`）および EPUB 3（`version="3.0"`）のパッケージを別の版へ変換せずに開きます。EPUB 3 ではローカルの XHTML Navigation Document（`properties="nav"`）を優先し、`nav` 項目がない場合は `<spine toc="...">` が指す NCX 文書にフォールバックします。EPUB 2.0.1 では NCX を必須とします。`Book::package_version` は `PackageVersion::Epub2` または `PackageVersion::Epub3` を、`Book::navigation_source` は `NavigationSource::Nav` または `NavigationSource::Ncx` を返します。[ADR 0014](adr/0014-epub-201-and-30-compatibility.md)
+
 Book::contents は階層化された目次を返します。Book::chapter は spine の 0 始まりの位置を受け取り、章の表示用の木を返します。Book::resolve は参照を manifest と照合し、内部パスと任意のフラグメントを返します。
 
 ## EPUB の検証

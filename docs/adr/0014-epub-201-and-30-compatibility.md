@@ -1,6 +1,6 @@
 # ADR 0014: EPUB 2.0.1 と EPUB 3.0 互換パッケージを変換せず閲覧する
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 

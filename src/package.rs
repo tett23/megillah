@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use roxmltree::{Document, Node, ParsingOptions};
 
 use crate::archive::resolve_uri;
-use crate::{BookMetadata, ContentsEntry, Error, ErrorKind};
+use crate::{BookMetadata, ContentsEntry, Error, ErrorKind, NavigationSource, PackageVersion};
 
 pub(crate) const OCF: &str = "urn:oasis:names:tc:opendocument:xmlns:container";
 pub(crate) const OPF: &str = "http://www.idpf.org/2007/opf";
@@ -15,12 +15,16 @@ const XML: &str = "http://www.w3.org/XML/1998/namespace";
 pub(crate) const XHTML: &str = "application/xhtml+xml";
 pub(crate) const SVG: &str = "image/svg+xml";
 const RENDITION: &str = "http://www.idpf.org/vocab/rendition/#";
+const NCX: &str = "http://www.daisy.org/z3986/2005/ncx/";
+const NCX_MEDIA_TYPE: &str = "application/x-dtbncx+xml";
 pub(crate) const CONTAINER: &str = "META-INF/container.xml";
 const ENCRYPTION: &str = "META-INF/encryption.xml";
 const MAX_TOC_DEPTH: usize = 128;
 
 #[derive(Debug)]
 pub(crate) struct Package {
+    pub(crate) version: PackageVersion,
+    pub(crate) navigation_source: NavigationSource,
     pub(crate) metadata: BookMetadata,
     pub(crate) manifest: BTreeMap<String, String>,
     pub(crate) spine: Vec<String>,
@@ -60,9 +64,16 @@ pub(crate) fn parse_package(items: &BTreeMap<String, Vec<u8>>) -> Result<Package
     if !is(package, OPF, "package") {
         return Err(invalid(path, "expected an OPF package"));
     }
-    if package.attribute("version") != Some("3.0") {
-        return Err(unsupported(path, "expected an EPUB 3 package version"));
-    }
+    let version = match package.attribute("version") {
+        Some("2.0") => PackageVersion::Epub2,
+        Some("3.0") => PackageVersion::Epub3,
+        _ => {
+            return Err(unsupported(
+                path,
+                "expected an EPUB 2.0 or 3.0 package version",
+            ));
+        }
+    };
     reject_xml_base(&document, path)?;
 
     let metadata = child(package, OPF, "metadata", path)?;
@@ -90,7 +101,39 @@ pub(crate) fn parse_package(items: &BTreeMap<String, Vec<u8>>) -> Result<Package
         &rendition,
         path,
     )?;
-    let contents = read_contents(items, &manifest.nav_path, &spine)?;
+    let (navigation_source, contents) = match (version, manifest.nav_path.as_deref()) {
+        (PackageVersion::Epub3, Some(nav_path)) => (
+            NavigationSource::Nav,
+            read_contents(items, nav_path, &spine)?,
+        ),
+        (PackageVersion::Epub3, None) | (PackageVersion::Epub2, _) => {
+            let toc_id = spine_node
+                .attribute("toc")
+                .filter(|value| !value.is_empty())
+                .ok_or_else(|| invalid(path, "missing navigation item"))?;
+            let entry = manifest.by_id.get(toc_id).ok_or_else(|| {
+                Error::new(
+                    ErrorKind::Missing,
+                    path,
+                    format!("missing spine toc manifest item {toc_id}"),
+                )
+            })?;
+            let ncx_path = entry
+                .path
+                .as_deref()
+                .ok_or_else(|| unsupported(path, "remote NCX navigation is unavailable"))?;
+            if entry.media_type != NCX_MEDIA_TYPE {
+                return Err(invalid(
+                    ncx_path,
+                    "spine toc item must have media-type application/x-dtbncx+xml",
+                ));
+            }
+            (
+                NavigationSource::Ncx,
+                read_ncx_contents(items, ncx_path, &spine)?,
+            )
+        }
+    };
     let fallbacks = manifest
         .by_id
         .iter()
@@ -101,6 +144,8 @@ pub(crate) fn parse_package(items: &BTreeMap<String, Vec<u8>>) -> Result<Package
         })
         .collect();
     Ok(Package {
+        version,
+        navigation_source,
         metadata: display_metadata(metadata),
         manifest: manifest.media_by_path,
         spine,
@@ -252,7 +297,7 @@ struct ManifestEntry<'a> {
 struct Manifest<'a> {
     by_id: BTreeMap<&'a str, ManifestEntry<'a>>,
     media_by_path: BTreeMap<String, String>,
-    nav_path: String,
+    nav_path: Option<String>,
 }
 
 fn read_manifest<'a>(
@@ -325,7 +370,6 @@ fn read_manifest<'a>(
             return Err(invalid(path, format!("duplicate manifest id {id}")));
         }
     }
-    let nav_path = nav_path.ok_or_else(|| invalid(path, "missing navigation item"))?;
     Ok(Manifest {
         by_id,
         media_by_path,
@@ -627,6 +671,80 @@ fn nav_label(title: Node<'_, '_>) -> String {
         &raw
     };
     content.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn read_ncx_contents(
+    items: &BTreeMap<String, Vec<u8>>,
+    path: &str,
+    spine: &[String],
+) -> Result<Vec<ContentsEntry>, Error> {
+    let text = xml_item(items, path)?;
+    let document = parse_xml(&text, path)?;
+    let root = document.root_element();
+    if !is(root, NCX, "ncx") {
+        return Err(invalid(path, "expected an NCX document"));
+    }
+    reject_xml_base(&document, path)?;
+    let nav_map = child(root, NCX, "navMap", path)?;
+    let spine = spine.iter().map(String::as_str).collect();
+    let entries = read_ncx_points(nav_map, path, &spine, 1)?;
+    if entries.is_empty() {
+        return Err(invalid(path, "empty navMap in NCX"));
+    }
+    Ok(entries)
+}
+
+fn read_ncx_points(
+    parent: Node<'_, '_>,
+    path: &str,
+    spine: &BTreeSet<&str>,
+    depth: usize,
+) -> Result<Vec<ContentsEntry>, Error> {
+    parent
+        .children()
+        .filter(|node| is(*node, NCX, "navPoint"))
+        .map(|point| read_ncx_point(point, path, spine, depth))
+        .collect()
+}
+
+fn read_ncx_point(
+    point: Node<'_, '_>,
+    path: &str,
+    spine: &BTreeSet<&str>,
+    depth: usize,
+) -> Result<ContentsEntry, Error> {
+    if depth > MAX_TOC_DEPTH {
+        return Err(Error::new(
+            ErrorKind::ResourceLimit,
+            path,
+            "too many nested NCX navPoints",
+        ));
+    }
+    let nav_label = child(point, NCX, "navLabel", path)?;
+    let text_node = child(nav_label, NCX, "text", path)?;
+    let label = text_node
+        .descendants()
+        .filter(Node::is_text)
+        .filter_map(|node| node.text())
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    if label.is_empty() {
+        return Err(invalid(path, "missing NCX navPoint label"));
+    }
+    let content = child(point, NCX, "content", path)?;
+    let src = attr(content, "src", path)?;
+    let target = resolve_uri(path, src)?;
+    if !spine.contains(target.path.as_str()) {
+        return Err(invalid(&target.path, "ncx target is not in the spine"));
+    }
+    let children = read_ncx_points(point, path, spine, depth + 1)?;
+    Ok(ContentsEntry {
+        label,
+        target: Some(target),
+        children,
+    })
 }
 
 #[cfg(test)]
