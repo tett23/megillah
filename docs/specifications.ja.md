@@ -43,6 +43,8 @@ EPUBCheck と選択したすべてのストアの規則は、共有コアの上�
 
 Rust の `profile_epub_file` にファイルパスと `ProfileOptions` を渡すと、CLI と同じ段階と入力検査で計測し、同じ構造のレポートを返します。EPUB のバイト列をすでに持っている場合は `profile_chapter` を使います。[ADR 0011](adr/0011-reusable-rust-library-apis.md)
 
+リポジトリは、500 ページ相当の合成文庫 EPUB 3.3（25 章 × 20 ページ × 10 段落）を開いて第 1 章を描画するまでの六段階合計時間に対して CI 性能予算を課します。`scripts/ci/measure-bunko-500p.sh` は `megillah profile --spine 0 --runs 31 --format json` を実行し、31 試行の合計時間の中央値を小数第 3 位のミリ秒で出力し、5 ms 以下であることを確かめます。[ADR 0015](adr/0015-bunko-500p-performance-budget.md)
+
 ## 本棚の処理時間の計測
 
 `megillah profile-library <EPUB>` は、登録時の読み取り、内容の検査、登録の確定、一覧の取得、読書位置の保存、再開にかかった時間を計測します。試行ごとに空の一時本棚を使い、二章目の先頭を復元します。一章だけの本では一章目の先頭を復元します。一時ディレクトリの準備と片づけ、位置の準備、GUI の描画は計測値に含めません。[ADR 0012](adr/0012-profile-bookshelf-operations.md)

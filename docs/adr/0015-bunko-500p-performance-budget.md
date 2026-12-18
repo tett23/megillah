@@ -1,6 +1,6 @@
 # ADR 0015: 500 ページ文庫 EPUB の読み込みと章生成を 5 ミリ秒以下に予算化する
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
