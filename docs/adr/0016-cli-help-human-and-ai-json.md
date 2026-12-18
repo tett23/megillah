@@ -1,6 +1,6 @@
 # ADR 0016: `megillah help` コマンドによる人間向けおよび AI 向け構造化 JSON ヘルプ出力と `open` サブコマンドへの GUI 起動分離
 
-Status: proposed
+Status: accepted-pending
 
 ## 文脈
 
