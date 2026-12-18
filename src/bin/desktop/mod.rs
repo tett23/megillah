@@ -554,7 +554,11 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         .with_new_window_req_handler(|_, _| NewWindowResponse::Deny)
         .build(&window)?;
     let mut app = App::new(dirs::data_local_dir().map(|directory| directory.join("megillah")));
-    if let Some(path) = std::env::args_os().nth(1) {
+    let open_path = std::env::args_os()
+        .nth(1)
+        .filter(|arg| arg != std::ffi::OsStr::new("open"))
+        .or_else(|| std::env::args_os().nth(2));
+    if let Some(path) = open_path {
         if let Err(error) = app.open(Path::new(&path)) {
             app.message = open_error(Path::new(&path), error.as_ref());
         }

@@ -8,7 +8,7 @@ use std::io::{self, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-const HELP: &str = "Usage: megillah validate <EPUB> [OPTIONS]
+pub(super) const HELP: &str = "Usage: megillah validate <EPUB> [OPTIONS]
 
 Options:
   --format <human|text|json>  Report format [default: human]. text is an alias for human.

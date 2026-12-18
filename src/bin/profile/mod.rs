@@ -7,7 +7,7 @@ use std::io::{self, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-const HELP: &str = "Usage: megillah profile <EPUB> [OPTIONS]
+pub(super) const HELP: &str = "Usage: megillah profile <EPUB> [OPTIONS]
 
 Options:
   --spine <INDEX>        Zero-based spine index [default: 0]
@@ -15,7 +15,7 @@ Options:
   --format <human|json>  Report format [default: human]
   -h, --help             Show this help";
 
-const LIBRARY_HELP: &str = "Usage: megillah profile-library <EPUB> [OPTIONS]
+pub(super) const LIBRARY_HELP: &str = "Usage: megillah profile-library <EPUB> [OPTIONS]
 
 Options:
   --runs <COUNT>         Number of measured runs [default: 1, range: 1–100]
