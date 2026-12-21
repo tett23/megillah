@@ -162,12 +162,10 @@ fn run_command(command: Command, args: impl Iterator<Item = OsString>) -> ExitCo
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            let error = error.to_string();
+            let error = crate::message::escape_control(&error.to_string());
             match command {
-                Command::Epub => eprintln!("Could not profile EPUB: {}", error.escape_debug()),
-                Command::Library => {
-                    eprintln!("error: Could not profile library: {}", error.escape_debug())
-                }
+                Command::Epub => eprintln!("Could not profile EPUB: {error}"),
+                Command::Library => eprintln!("error: Could not profile library: {error}"),
             }
             ExitCode::FAILURE
         }

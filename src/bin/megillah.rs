@@ -14,6 +14,9 @@ mod validate;
 #[path = "help/mod.rs"]
 mod help;
 
+#[path = "message/mod.rs"]
+mod message;
+
 #[cfg(all(target_os = "macos", feature = "desktop"))]
 #[path = "desktop/mod.rs"]
 mod desktop;
