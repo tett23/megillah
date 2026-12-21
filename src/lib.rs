@@ -140,6 +140,20 @@ pub enum Node {
     Fallback(String, String),
 }
 
+/// Package version declared by the EPUB package document.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PackageVersion {
+    Epub2,
+    Epub3,
+}
+
+/// Navigation document format used to build [`Book::contents`].
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum NavigationSource {
+    Nav,
+    Ncx,
+}
+
 /// Display metadata from the default EPUB rendition.
 #[derive(Debug, Default, Eq, PartialEq)]
 pub struct BookMetadata {
@@ -205,6 +219,14 @@ fn open_book(
 impl Book {
     pub fn sha256(&self) -> &str {
         &self.sha256
+    }
+
+    pub fn package_version(&self) -> PackageVersion {
+        self.package.version
+    }
+
+    pub fn navigation_source(&self) -> NavigationSource {
+        self.package.navigation_source
     }
 
     pub fn metadata(&self) -> &BookMetadata {

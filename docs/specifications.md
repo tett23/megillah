@@ -9,6 +9,8 @@ The default limits are 16,384 entries, 1 GiB for the input, 2 GiB for the total 
 Callers can lower these limits. The error code for exceeding one is resource_limit, with an item path when applicable.
 The core reads the archive in memory. It rejects unsafe archive paths and reports encrypted or fixed-layout books as unsupported. XML DTDs with declarations or external entities are unsupported.
 
+The core opens reflowable EPUB 2.0.1 (`version="2.0"`) and EPUB 3 (`version="3.0"`) packages without converting between editions. For EPUB 3, it prefers a local XHTML navigation document (`properties="nav"`) and falls back to the NCX document referenced by `<spine toc="...">` when no `nav` item is present; EPUB 2.0.1 requires NCX. `Book::package_version` returns `PackageVersion::Epub2` or `PackageVersion::Epub3`, and `Book::navigation_source` returns `NavigationSource::Nav` or `NavigationSource::Ncx`. [ADR 0014](adr/0014-epub-201-and-30-compatibility.md)
+
 Book::contents returns the navigation hierarchy. Book::chapter takes a zero-based spine index and returns the chapter's presentation tree. Book::resolve checks a reference against the manifest and returns an internal path and optional fragment.
 
 ## EPUB validation
