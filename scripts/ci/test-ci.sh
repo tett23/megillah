@@ -139,3 +139,71 @@ printf '%s\n' '{"unexpected":"missing runs"}' > "$FIXTURES/runs.json"
 status=0
 measure > "$tmp/malformed" 2>/dev/null || status=$?
 check 'ADR 0002 I3: malformed API response fails' 1 printf '%s' "$status"
+
+cat > "$tmp/bin/megillah-stub" <<'EOF'
+#!/bin/sh
+set -eu
+[ "$1" = "profile" ]
+[ -f "$2" ]
+[ "$3" = "--spine" ] && [ "$4" = "0" ]
+[ "$5" = "--runs" ] && [ "$6" = "31" ]
+[ "$7" = "--format" ] && [ "$8" = "json" ]
+if [ "${STUB_FAIL:-0}" = "1" ]; then
+  exit 1
+fi
+python3 - "${STUB_TOTAL_NS:-5000000}" <<'PY'
+import json
+import sys
+
+base = int(sys.argv[1])
+samples = []
+for i in range(31):
+    total = base + (i - 15) * 1000
+    samples.append({
+        "read_file": 100000,
+        "archive": 400000,
+        "package": 100000,
+        "decode_spine": total - 1000000,
+        "sha256": 100000,
+        "render_chapter": 300000,
+    })
+print(json.dumps({
+    "schema_version": 1,
+    "sha256": "0" * 64,
+    "input_bytes": 12345,
+    "spine_index": 0,
+    "samples": samples,
+}))
+PY
+EOF
+chmod +x "$tmp/bin/megillah-stub"
+
+check 'ADR 0015 I1: median 5,000,000 ns outputs 5.000' 5.000 \
+  env MEGILLAH_BIN="$tmp/bin/megillah-stub" STUB_TOTAL_NS=5000000 sh "$root/scripts/ci/measure-bunko-500p.sh"
+check 'ADR 0015 I1: median 5,001,000 ns outputs 5.001' 5.001 \
+  env MEGILLAH_BIN="$tmp/bin/megillah-stub" STUB_TOTAL_NS=5001000 sh "$root/scripts/ci/measure-bunko-500p.sh"
+
+status=0
+MEGILLAH_BIN="$tmp/bin/megillah-stub" STUB_FAIL=1 sh "$root/scripts/ci/measure-bunko-500p.sh" > "$tmp/bunko-fail" 2>/dev/null || status=$?
+check 'ADR 0015 I1: profile failure exits nonzero' 1 printf '%s' "$status"
+check 'ADR 0015 I1: profile failure produces no stdout' '' cat "$tmp/bunko-fail"
+
+status=0
+MEGILLAH_BIN="$tmp/bin/no-such-megillah" sh "$root/scripts/ci/measure-bunko-500p.sh" > "$tmp/bunko-missing" 2>/dev/null || status=$?
+check 'ADR 0015 I1: missing binary exits nonzero' 1 printf '%s' "$status"
+check 'ADR 0015 I1: missing binary produces no stdout' '' cat "$tmp/bunko-missing"
+
+check 'ADR 0015 I2/A1: docs/budgets.md registers bunko 500p budget' verified ruby -e '
+  budgets = File.read(ARGV[0])
+  line = budgets.lines.find { |l| l.include?("Bunko 500p EPUB open and chapter render") }
+  abort "missing bunko budget row" unless line
+  cells = line.split("|").map(&:strip)[1..-2]
+  abort "wrong comparison" unless cells[2] == "`<=`"
+  abort "wrong threshold" unless cells[3] == "5"
+  abort "wrong command" unless cells[4] == "`sh scripts/ci/measure-bunko-500p.sh`"
+  abort "wrong ADR link" unless cells[5] == "[ADR 0015](adr/0015-bunko-500p-performance-budget.md) I1"
+  workflow = File.read(ARGV[1])
+  abort "missing pr_ci_measured handling" unless workflow.include?("pr_ci_measured")
+  abort "missing release build" unless workflow.include?("cargo +stable build --release --locked")
+  puts "verified"
+' "$root/docs/budgets.md" "$root/.github/workflows/budget.yml"

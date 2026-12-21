@@ -2,6 +2,14 @@
 
 この文書は[英語版の仕様](specifications.md)の機械翻訳です。英語版を正本とします。
 
+## CLI の入口とヘルプ
+
+引数なし、または `-h`/`--help` を付けて `megillah` を実行すると、人間向けのルートのヘルプ (使えるサブコマンドと `AI Help:` の節を含む) を標準出力に出し、終了コード 0 で終わります。知らないトップレベルのサブコマンドは、標準エラー出力にメッセージを出し、0 以外の終了コードで失敗します。[ADR 0016](adr/0016-cli-help-human-and-ai-json.md)
+
+`megillah open [EPUB]` は、macOS で `desktop` feature を有効にしてビルドしたときに単体の GUI リーダーを起動します。ほかのプラットフォームや `desktop` を含まないビルドでは、標準エラー出力にエラーを出し、0 以外の終了コードで終わります。`megillah open --help` は使いかたを出し、終了コード 0 で終わります。
+
+`megillah help [<SUBCOMMAND>...] [--human | --ai]` は、ルートのコマンドかサブコマンド (`open`、`validate`、`profile`、`profile-library`、`export`、`help`) のヘルプを出します。既定は `--human` です。`--human` と `--ai` を両方渡すと、排他のフラグのエラーで失敗します。`--ai` は 1 つの JSON オブジェクト (`schema_version: "1"`、`command`、`path`、`about`、`usage`、`args`、`options`、`subcommands`、`examples`) を標準出力に出します。知らないサブコマンドのパスでは、標準出力を空のままにし、標準エラー出力にエラーを出して、0 以外の終了コードで終わります。
+
 ## EPUB の読み込み
 
 EPUB のバイト列と Limits を megillah::open に渡すと、読み取り専用の Book とその SHA-256 識別子を得られます。
@@ -43,6 +51,8 @@ EPUBCheck と選択したすべてのストアの規則は、共有コアの上�
 
 Rust の `profile_epub_file` にファイルパスと `ProfileOptions` を渡すと、CLI と同じ段階と入力検査で計測し、同じ構造のレポートを返します。EPUB のバイト列をすでに持っている場合は `profile_chapter` を使います。[ADR 0011](adr/0011-reusable-rust-library-apis.md)
 
+リポジトリは、500 ページ相当の合成文庫 EPUB 3.3（25 章 × 20 ページ × 10 段落）を開いて第 1 章を描画するまでの六段階合計時間に対して CI 性能予算を課します。`scripts/ci/measure-bunko-500p.sh` は `megillah profile --spine 0 --runs 31 --format json` を実行し、31 試行の合計時間の中央値を小数第 3 位のミリ秒で出力し、5 ms 以下であることを確かめます。[ADR 0015](adr/0015-bunko-500p-performance-budget.md)
+
 ## 本棚の処理時間の計測
 
 `megillah profile-library <EPUB>` は、登録時の読み取り、内容の検査、登録の確定、一覧の取得、読書位置の保存、再開にかかった時間を計測します。試行ごとに空の一時本棚を使い、二章目の先頭を復元します。一章だけの本では一章目の先頭を復元します。一時ディレクトリの準備と片づけ、位置の準備、GUI の描画は計測値に含めません。[ADR 0012](adr/0012-profile-bookshelf-operations.md)
@@ -83,7 +93,7 @@ macOS アプリは同じライブラリで章を表示し、ユーザーのロ�
 
 ## macOS の本棚
 
-ファイルパスを指定せずに起動すると、本棚が開きます。**Add to Library…** は EPUB を一冊以上登録し、ファイルごとの結果を表示します。**Open EPUB…** や起動引数で開いた本は直接閲覧します。登録時はリーダーで開けることを確かめます。公開前の検証には `megillah validate` を使います。[ADR 0010](adr/0010-local-epub-bookshelf.md)
+ファイルパスを指定せずに `megillah open` で起動すると、本棚が開きます。**Add to Library…** は EPUB を一冊以上登録し、ファイルごとの結果を表示します。**Open EPUB…** や起動引数で開いた本は直接閲覧します。登録時はリーダーで開けることを確かめます。公開前の検証には `megillah validate` を使います。[ADR 0010](adr/0010-local-epub-bookshelf.md)
 
 Finder から本棚か読書画面に EPUB をドロップすると、macOS が渡した順にすべてのファイルの登録を試みます。登録後は最初に開ける版を本棚から開き、保存された読書位置があれば復元します。ファイルごとの結果は、本棚の一覧か読書画面の **Import results** で確認できます。対象外のファイルや、登録したコピーを開けない場合も表示します。開ける本が一冊もない場合は、現在の画面と読書位置を維持します。ドロップの対象は拡張子が `.epub` の通常ファイルで、大文字と小文字を区別しません。[ADR 0013](adr/0013-open-and-import-dropped-epubs.md)
 

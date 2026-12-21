@@ -2,6 +2,14 @@
 
 [日本語（機械翻訳）](specifications.ja.md)
 
+## CLI entry point and help
+
+Running `megillah` without arguments or with `-h`/`--help` prints the human-readable root help (including available subcommands and an `AI Help:` section) to standard output and exits with code 0. Unknown top-level subcommands fail with a message on standard error and a non-zero exit code. [ADR 0016](adr/0016-cli-help-human-and-ai-json.md)
+
+`megillah open [EPUB]` launches the standalone macOS GUI reader when built with the `desktop` feature on macOS; on other platforms or builds without `desktop`, it prints an error to standard error and exits with a non-zero code. `megillah open --help` prints usage and exits with 0.
+
+`megillah help [<SUBCOMMAND>...] [--human | --ai]` prints help for the root command or a subcommand (`open`, `validate`, `profile`, `profile-library`, `export`, `help`). `--human` is the default. Passing both `--human` and `--ai` fails with an exclusive-flag error. `--ai` emits a single JSON object (`schema_version: "1"`, `command`, `path`, `about`, `usage`, `args`, `options`, `subcommands`, `examples`) to standard output. Unknown subcommand paths leave standard output empty, write an error to standard error, and exit with a non-zero code.
+
 ## EPUB loading
 
 Call megillah::open with EPUB bytes and Limits to get an immutable Book and its SHA-256 identifier.
@@ -43,6 +51,8 @@ The JSON report from `--format json` gives `schema_version` 1, the input `sha256
 
 The Rust function `profile_epub_file` takes a path and `ProfileOptions`. It uses the same stages, input checks, and report as the CLI. Call `profile_chapter` to measure an EPUB already in memory. [ADR 0011](adr/0011-reusable-rust-library-apis.md)
 
+The repository enforces a CI performance budget for opening a synthetic 500-page bunko EPUB 3.3 fixture (25 chapters × 20 pages × 10 paragraphs) and rendering chapter 0 across all six stages. `scripts/ci/measure-bunko-500p.sh` runs `megillah profile --spine 0 --runs 31 --format json` and outputs the median total duration in milliseconds to three decimal places, which must be at most 5 ms. [ADR 0015](adr/0015-bunko-500p-performance-budget.md)
+
 ## Bookshelf profiling
 
 Run `megillah profile-library <EPUB>` to measure reading, inspecting, and committing the import, listing the bookshelf, saving a reading position, and reopening the book. Each trial uses an empty temporary bookshelf and restores the start of the second chapter, or the first when the book has one chapter. The trial excludes temporary-directory setup and cleanup, position preparation, and graphical rendering. [ADR 0012](adr/0012-profile-bookshelf-operations.md)
@@ -83,7 +93,7 @@ Call `Library::open` with a host-managed directory to get the same bookshelf and
 
 ## macOS bookshelf
 
-When started without a file path, Megillah displays its local bookshelf. **Add to Library…** registers one or more EPUB files and reports the result for each file. Direct opening through **Open EPUB…** or a launch argument leaves the bookshelf unchanged. Registration checks that the reader can open the EPUB. Use `megillah validate` for publishing checks. [ADR 0010](adr/0010-local-epub-bookshelf.md)
+When started via `megillah open` without a file path, Megillah displays its local bookshelf. **Add to Library…** registers one or more EPUB files and reports the result for each file. Direct opening through **Open EPUB…** or a launch argument leaves the bookshelf unchanged. Registration checks that the reader can open the EPUB. Use `megillah validate` for publishing checks. [ADR 0010](adr/0010-local-epub-bookshelf.md)
 
 Drop local EPUB files from Finder onto the bookshelf or the reading view to register them. Megillah processes every file in the order reported by macOS, then opens the first available registered edition and restores its saved position when available. The bookshelf lists each result. In the reading view, **Import results** lists the same results, including invalid input and errors opening a registered copy. If no book opens, the current screen and reading position stay in place. The drop accepts regular files with a case-insensitive `.epub` extension. [ADR 0013](adr/0013-open-and-import-dropped-epubs.md)
 
