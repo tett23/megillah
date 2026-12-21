@@ -47,7 +47,7 @@ The command measures spine index 0 once by default, with horizontal text and an 
 
 The default human-readable report shows each stage's median time and the number of trials. With an even number of trials, it averages the middle two times and rounds down to a whole nanosecond.
 
-The JSON report from `--format json` gives `schema_version` 1, the input `sha256` and `input_bytes`, the `spine_index`, and the ordered `samples`. Each sample gives the stage times in whole nanoseconds. The command exits with code 0 and prints the report after all trials complete with the same input hash. Exit code 1 indicates a measurement failure. Exit code 2 indicates invalid arguments.
+The JSON report from `--format json` gives `schema_version` 1, the input `sha256` and `input_bytes`, the `spine_index`, and the ordered `samples`. Each sample gives the stage times in whole nanoseconds. The command exits with code 0 and prints the report after all trials complete with the same input hash. Exit code 1 indicates a measurement failure. Exit code 2 indicates invalid arguments. The failure message on standard error is the library's error text with only control characters escaped, so quotes and backslashes in file names appear as they are. [ADR 0017](adr/0017-show-quotes-unescaped-in-cli-errors.md)
 
 The Rust function `profile_epub_file` takes a path and `ProfileOptions`. It uses the same stages, input checks, and report as the CLI. Call `profile_chapter` to measure an EPUB already in memory. [ADR 0011](adr/0011-reusable-rust-library-apis.md)
 
@@ -59,7 +59,7 @@ Run `megillah profile-library <EPUB>` to measure reading, inspecting, and commit
 
 `--runs <COUNT>` accepts 1 to 100 trials and defaults to 1. The human report gives the trial count and median per stage, with even-size medians rounded down to a whole nanosecond. `--format json` emits `schema_version` 1, the input `sha256` and `input_bytes`, and ordered samples with nanosecond values for `import_read`, `import_inspect`, `import_commit`, `list`, `save_position`, and `reopen`.
 
-The command reports completion when every trial succeeds with the same input hash and exits with 0. A failed trial, changed input, or output error exits with 1. Invalid arguments exit with 2.
+The command reports completion when every trial succeeds with the same input hash and exits with 0. A failed trial, changed input, or output error exits with 1. Invalid arguments exit with 2. The failure message on standard error is the library's error text with only control characters escaped, so quotes and backslashes in file names appear as they are. [ADR 0017](adr/0017-show-quotes-unescaped-in-cli-errors.md)
 
 ## Chapter rendering
 
@@ -77,7 +77,7 @@ PNG encodes the whole sRGB image. JSON and CBOR encode the same image as PNG til
 
 `--format cbor --stream` writes a CBOR Sequence. Each record is a two-element array. The `header` record contains the document fields except `tiles`, each `tile` record contains one tile, and the `end` record carries the tile count. A receiver can draw each tile when it arrives and recognizes completion after the tiles cover the drawing buffer and the final count matches. Standard output flushes after the header and each tile.
 
-The command starts writing after validation and capture succeed. A file destination is atomically replaced after encoding and writing succeed. The input EPUB and its aliases are rejected as file destinations. Use `--output -` for standard output. An incomplete stream has no valid completion record.
+The command starts writing after validation and capture succeed. A file destination is atomically replaced after encoding and writing succeed. The input EPUB and its aliases are rejected as file destinations. Use `--output -` for standard output. An incomplete stream has no valid completion record. The failure message on standard error is the library's error text with only control characters escaped, so an `--anchor` ID missing from the chapter appears quoted once, as in `anchor "a\"b"`. [ADR 0017](adr/0017-show-quotes-unescaped-in-cli-errors.md)
 
 Rust hosts call `prepare_viewport` with a book and `ViewportOptions` to get the chapter document. `PreparedViewport::with_rgba8` accepts row-major sRGB RGBA8 pixels of exactly the scaled width × height × 4 bytes. `CapturedViewport::write` writes PNG, JSON, CBOR, or CBOR Sequence to a caller-owned writer. On macOS, the `macos-capture` feature also exposes `capture_macos`. Call it on the main thread. It uses a hidden WebView and preserves the host's activation policy. The `desktop` feature enables `macos-capture`. [ADR 0011](adr/0011-reusable-rust-library-apis.md)
 

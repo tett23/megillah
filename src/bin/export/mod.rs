@@ -153,7 +153,7 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> ExitCode {
         Err(error) => {
             eprintln!(
                 "Could not export EPUB: {}",
-                error.to_string().escape_debug()
+                crate::message::escape_control(&error.to_string())
             );
             ExitCode::FAILURE
         }

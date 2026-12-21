@@ -98,3 +98,60 @@ fn adr0011_i2_shared_export() {
     let error = image.write(ExportFormat::CborSequence, Broken).unwrap_err();
     assert!(error.to_string().contains("output interrupted"));
 }
+
+fn first_stderr_line(output: &Output) -> String {
+    String::from_utf8(output.stderr.clone())
+        .unwrap()
+        .lines()
+        .next()
+        .unwrap_or_default()
+        .to_owned()
+}
+
+#[test]
+fn adr0017_i1_i3_export_anchor_message_is_escaped_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("book.epub");
+    fs::write(&input, EPUB).unwrap();
+    let stdout = Path::new("-");
+    for (anchor, expected) in [
+        ("nope", r#"anchor "nope" (EPUB/chapter.xhtml)"#),
+        ("a\"b", r#"anchor "a\"b""#),
+        ("a\\b", r#"anchor "a\\b""#),
+        ("a\u{1b}b", r#"anchor "a\u{1b}b""#),
+        ("見出し", r#"anchor "見出し""#),
+    ] {
+        let output = export(&input, stdout, &["--anchor", anchor]);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        let line = first_stderr_line(&output);
+        assert!(line.starts_with("Could not export EPUB: "), "{line}");
+        assert!(line.contains(expected), "{anchor:?}: {line}");
+        assert!(!line.contains(r#"\"nope\""#), "{line}");
+        assert!(!line.chars().any(char::is_control), "{line:?}");
+    }
+}
+
+#[test]
+fn adr0017_i1_profile_message_keeps_quotes_in_paths() {
+    let dir = tempfile::tempdir().unwrap();
+    for (name, expected) in [
+        ("no \"such\".epub", "in no \"such\".epub:"),
+        ("no\nsuch.epub", "in no\\nsuch.epub:"),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_megillah"))
+            .current_dir(dir.path())
+            .arg("profile")
+            .arg(name)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        let line = first_stderr_line(&output);
+        assert!(line.starts_with("Could not profile EPUB: "), "{line}");
+        assert!(line.contains(expected), "{name:?}: {line}");
+        assert!(
+            line.ends_with("choose a readable regular EPUB file within the size limit"),
+            "{line}"
+        );
+        assert!(!line.chars().any(char::is_control), "{line:?}");
+    }
+}
