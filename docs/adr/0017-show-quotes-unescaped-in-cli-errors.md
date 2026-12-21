@@ -1,6 +1,6 @@
 # ADR 0017: `export` と `profile` の失敗の文面で、引用符と `\` を二重に書き換えない
 
-Status: proposed
+Status: accepted
 
 ## 文脈
 
