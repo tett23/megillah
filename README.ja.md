@@ -9,11 +9,19 @@ Megillah は、Golem スイート向けのオフラインで使えるリフロ�
 ## 本を読む
 
 クローンしたリポジトリで、stable Rust を使って次のコマンドを実行します。
-ファイルパスを指定せずに起動すると、本棚が開きます。
+ファイルパスを指定せずに `megillah open` を実行すると、本棚が開きます。引数なしで `megillah` を実行すると、CLI のヘルプと使えるサブコマンドを表示します。
 
 ~~~sh
-cargo run --locked --features desktop
-cargo run --locked --features desktop -- path/to/book.epub
+cargo run --locked --features desktop -- open
+cargo run --locked --features desktop -- open path/to/book.epub
+~~~
+
+人間向けのヘルプか、AI エージェント向けの構造化 JSON のヘルプは、次のコマンドで表示します。
+
+~~~sh
+cargo run --locked -- help
+cargo run --locked -- help --ai
+cargo run --locked -- help validate --ai
 ~~~
 
 Finder から本棚か読書画面に EPUB をドロップすると、本棚に登録し、最初に開ける本を表示します。結果は本棚の一覧か、読書画面の **Import results** で確認できます。

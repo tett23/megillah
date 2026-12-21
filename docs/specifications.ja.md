@@ -2,6 +2,14 @@
 
 この文書は[英語版の仕様](specifications.md)の機械翻訳です。英語版を正本とします。
 
+## CLI の入口とヘルプ
+
+引数なし、または `-h`/`--help` を付けて `megillah` を実行すると、人間向けのルートのヘルプ (使えるサブコマンドと `AI Help:` の節を含む) を標準出力に出し、終了コード 0 で終わります。知らないトップレベルのサブコマンドは、標準エラー出力にメッセージを出し、0 以外の終了コードで失敗します。[ADR 0016](adr/0016-cli-help-human-and-ai-json.md)
+
+`megillah open [EPUB]` は、macOS で `desktop` feature を有効にしてビルドしたときに単体の GUI リーダーを起動します。ほかのプラットフォームや `desktop` を含まないビルドでは、標準エラー出力にエラーを出し、0 以外の終了コードで終わります。`megillah open --help` は使いかたを出し、終了コード 0 で終わります。
+
+`megillah help [<SUBCOMMAND>...] [--human | --ai]` は、ルートのコマンドかサブコマンド (`open`、`validate`、`profile`、`profile-library`、`export`、`help`) のヘルプを出します。既定は `--human` です。`--human` と `--ai` を両方渡すと、排他のフラグのエラーで失敗します。`--ai` は 1 つの JSON オブジェクト (`schema_version: "1"`、`command`、`path`、`about`、`usage`、`args`、`options`、`subcommands`、`examples`) を標準出力に出します。知らないサブコマンドのパスでは、標準出力を空のままにし、標準エラー出力にエラーを出して、0 以外の終了コードで終わります。
+
 ## EPUB の読み込み
 
 EPUB のバイト列と Limits を megillah::open に渡すと、読み取り専用の Book とその SHA-256 識別子を得られます。
@@ -85,7 +93,7 @@ macOS アプリは同じライブラリで章を表示し、ユーザーのロ�
 
 ## macOS の本棚
 
-ファイルパスを指定せずに起動すると、本棚が開きます。**Add to Library…** は EPUB を一冊以上登録し、ファイルごとの結果を表示します。**Open EPUB…** や起動引数で開いた本は直接閲覧します。登録時はリーダーで開けることを確かめます。公開前の検証には `megillah validate` を使います。[ADR 0010](adr/0010-local-epub-bookshelf.md)
+ファイルパスを指定せずに `megillah open` で起動すると、本棚が開きます。**Add to Library…** は EPUB を一冊以上登録し、ファイルごとの結果を表示します。**Open EPUB…** や起動引数で開いた本は直接閲覧します。登録時はリーダーで開けることを確かめます。公開前の検証には `megillah validate` を使います。[ADR 0010](adr/0010-local-epub-bookshelf.md)
 
 Finder から本棚か読書画面に EPUB をドロップすると、macOS が渡した順にすべてのファイルの登録を試みます。登録後は最初に開ける版を本棚から開き、保存された読書位置があれば復元します。ファイルごとの結果は、本棚の一覧か読書画面の **Import results** で確認できます。対象外のファイルや、登録したコピーを開けない場合も表示します。開ける本が一冊もない場合は、現在の画面と読書位置を維持します。ドロップの対象は拡張子が `.epub` の通常ファイルで、大文字と小文字を区別しません。[ADR 0013](adr/0013-open-and-import-dropped-epubs.md)
 
