@@ -590,7 +590,11 @@ fn to_ai_document(spec: &CommandSpec, path: Vec<String>) -> HelpAiDocument {
                 required: arg.required,
                 multiple: arg.multiple,
                 help: arg.help.map(str::to_owned),
-                possible_values: arg.possible_values.iter().map(|s| (*s).to_owned()).collect(),
+                possible_values: arg
+                    .possible_values
+                    .iter()
+                    .map(|s| (*s).to_owned())
+                    .collect(),
             })
             .collect(),
         options: spec
@@ -603,7 +607,11 @@ fn to_ai_document(spec: &CommandSpec, path: Vec<String>) -> HelpAiDocument {
                 required: opt.required,
                 takes_value: opt.takes_value,
                 help: opt.help.map(str::to_owned),
-                possible_values: opt.possible_values.iter().map(|s| (*s).to_owned()).collect(),
+                possible_values: opt
+                    .possible_values
+                    .iter()
+                    .map(|s| (*s).to_owned())
+                    .collect(),
                 env: opt.env.map(str::to_owned),
             })
             .collect(),

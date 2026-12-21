@@ -12,7 +12,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 #[cfg(test)]
 mod tests;
 
-pub(super) const HELP: &str = "Usage: megillah export <EPUB> --format <png|json|cbor> --output <FILE|->
+pub(super) const HELP: &str =
+    "Usage: megillah export <EPUB> --format <png|json|cbor> --output <FILE|->
 
 Options:
   --spine <INDEX>                Zero-based spine index [default: 0]

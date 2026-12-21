@@ -22,12 +22,18 @@ fn adr0016_i1_no_args_outputs_human_help_with_ai_hint() {
         stdout.contains("Subcommands:"),
         "missing Subcommands: in:\n{stdout}"
     );
-    assert!(stdout.contains("open"), "missing open subcommand in:\n{stdout}");
+    assert!(
+        stdout.contains("open"),
+        "missing open subcommand in:\n{stdout}"
+    );
     assert!(
         stdout.contains("validate"),
         "missing validate subcommand in:\n{stdout}"
     );
-    assert!(stdout.contains("help"), "missing help subcommand in:\n{stdout}");
+    assert!(
+        stdout.contains("help"),
+        "missing help subcommand in:\n{stdout}"
+    );
     assert!(
         stdout.contains("AI Help:"),
         "missing AI Help: section in:\n{stdout}"
@@ -108,14 +114,19 @@ fn adr0016_i3_help_defaults_to_human_and_rejects_conflicting_flags() {
     let help_flag = run_megillah(&["help", "--help"]);
     assert!(help_flag.status.success());
     let help_flag_stdout = String::from_utf8(help_flag.stdout).expect("utf-8 stdout");
-    assert!(help_flag_stdout.contains("Usage:\n  megillah help [<SUBCOMMAND>...] [--human | --ai]"));
+    assert!(
+        help_flag_stdout.contains("Usage:\n  megillah help [<SUBCOMMAND>...] [--human | --ai]")
+    );
 
     let conflict = run_megillah(&["help", "--human", "--ai"]);
     assert!(
         !conflict.status.success(),
         "conflicting --human and --ai must fail"
     );
-    assert!(conflict.stdout.is_empty(), "conflict stdout should be empty");
+    assert!(
+        conflict.stdout.is_empty(),
+        "conflict stdout should be empty"
+    );
     assert!(
         !conflict.stderr.is_empty(),
         "conflict stderr should be non-empty"
@@ -147,14 +158,28 @@ fn adr0016_i4_help_ai_outputs_valid_json_for_root_and_subcommands() {
         .iter()
         .filter_map(|item| item["name"].as_str())
         .collect();
-    for expected in ["open", "validate", "profile", "profile-library", "export", "help"] {
+    for expected in [
+        "open",
+        "validate",
+        "profile",
+        "profile-library",
+        "export",
+        "help",
+    ] {
         assert!(
             names.contains(&expected),
             "root subcommands missing {expected}: {names:?}"
         );
     }
 
-    for sub in ["open", "validate", "profile", "profile-library", "export", "help"] {
+    for sub in [
+        "open",
+        "validate",
+        "profile",
+        "profile-library",
+        "export",
+        "help",
+    ] {
         let out = run_megillah(&["help", sub, "--ai"]);
         assert!(
             out.status.success(),
